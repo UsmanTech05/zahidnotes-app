@@ -5,10 +5,10 @@ import '../widgets/banner_ad_widget.dart';
 import '../widgets/post_list_view.dart';
 import 'post_detail_screen.dart';
 
-/// Kisi class ke kisi section ki list — Notes, Test Papers, MCQs,
+/// A class's section list — Notes, Test Papers, MCQs,
 /// Pairing Scheme, Guess Papers, Text Books.
 ///
-/// Data class ki category se live aata hai.
+/// Data comes live from the class's category.
 class SectionScreen extends StatelessWidget {
   final ClassInfo classInfo;
   final SectionType section;
@@ -24,7 +24,14 @@ class SectionScreen extends StatelessWidget {
     final api = ApiService();
     return Scaffold(
       appBar: AppBar(
-        title: Text('${classInfo.name} ${section.title}'),
+        flexibleSpace: Container(
+          decoration: BoxDecoration(gradient: classInfo.gradient),
+        ),
+        title: Text(
+          '${classInfo.name} ${section.title}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
       body: Column(
         children: [

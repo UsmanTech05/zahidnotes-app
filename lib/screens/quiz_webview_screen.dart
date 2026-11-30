@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_states.dart';
 
 /// Quiz Maker quiz — opens in a WebView.
 ///
@@ -48,19 +50,30 @@ class _QuizWebViewScreenState extends State<QuizWebViewScreen> {
       ..loadRequest(Uri.parse(widget.url));
   }
 
+  void _reload() {
+    setState(() {
+      _loadFailed = false;
+      _progress = 0;
+    });
+    _controller.reload();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final loading = !_loadFailed && _progress < 100;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.title, style: const TextStyle(fontSize: 17)),
+        title: Text(
+          widget.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 17),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'Reload',
-            onPressed: () {
-              setState(() => _loadFailed = false);
-              _controller.reload();
-            },
+            onPressed: _reload,
           ),
         ],
         bottom: PreferredSize(
@@ -77,37 +90,33 @@ class _QuizWebViewScreenState extends State<QuizWebViewScreen> {
         ),
       ),
       body: _loadFailed
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.cloud_off_outlined,
-                      size: 56,
-                      color: Colors.grey,
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'The quiz could not load. Please check your internet and try again.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey),
-                    ),
-                    const SizedBox(height: 16),
-                    ElevatedButton.icon(
-                      onPressed: () {
-                        setState(() => _loadFailed = false);
-                        _controller.reload();
-                      },
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Try Again'),
-                    ),
-                  ],
-                ),
+          ? AppEmptyState(
+              icon: Icons.cloud_off_outlined,
+              title: 'Quiz could not load',
+              subtitle:
+                  'The quiz could not load. Please check your internet and try again.',
+              action: ElevatedButton.icon(
+                onPressed: _reload,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Try Again'),
               ),
             )
-          : WebViewWidget(controller: _controller),
+          : Stack(
+              children: [
+                WebViewWidget(controller: _controller),
+                // Loading overlay: a proper indicator with progress
+                // instead of a blank white page while the quiz loads.
+                if (loading)
+                  Container(
+                    color: AppColors.background,
+                    child: AppLoadingState(
+                      message: _progress > 0
+                          ? 'Loading quiz… $_progress%'
+                          : 'Loading quiz…',
+                    ),
+                  ),
+              ],
+            ),
     );
   }
 }

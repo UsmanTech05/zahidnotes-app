@@ -41,17 +41,18 @@ dev_dependencies:
   # Launcher icon banane ke liye: `dart run flutter_launcher_icons`
   flutter_launcher_icons: ^0.14.0
 
-# Launcher icon config (assets/icon/icon.png se banta hai)
+# Launcher icon config (assets/images/zahidnotes_logo.png se banta hai)
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path: "assets/icon/icon.png"
+  image_path: "assets/images/zahidnotes_logo.png"
   min_sdk_android: 21
 
 flutter:
   uses-material-design: true
   assets:
     - assets/icon/icon.png
+    - assets/images/zahidnotes_logo.png
 
 # NOTE (2026-11-17): flutter_html 3.0.0, html 0.15.7 ke saath toot jata
 # hai ("Method not found: 'matches'" — styled_element.dart). Is liye html

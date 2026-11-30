@@ -19,7 +19,7 @@ class ClassPickerScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(section.title)),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.page,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -29,14 +29,15 @@ class ClassPickerScreen extends StatelessWidget {
             const SizedBox(height: 6),
             const Text(
               'Select a class to continue.',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+              style: AppTextStyles.bodySmall,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             Expanded(
               child: GridView.count(
                 crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
+                physics: const BouncingScrollPhysics(),
+                crossAxisSpacing: AppSpacing.md,
+                mainAxisSpacing: AppSpacing.md,
                 childAspectRatio: 1.28,
                 children: [
                   for (final c in classes)

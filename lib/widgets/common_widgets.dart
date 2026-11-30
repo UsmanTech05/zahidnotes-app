@@ -1,6 +1,79 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
+/// Press feedback shared by every tappable card and button: a subtle
+/// scale-down while pressed (via [InkWell.onHighlightChanged], so the
+/// ripple and the scale share one gesture recogniser) on top of the
+/// normal Material ripple.
+class PressScale extends StatefulWidget {
+  final VoidCallback onTap;
+  final BorderRadius borderRadius;
+  final Widget child;
+
+  const PressScale({
+    super.key,
+    required this.onTap,
+    required this.borderRadius,
+    required this.child,
+  });
+
+  @override
+  State<PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<PressScale> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedScale(
+      scale: _pressed ? 0.97 : 1.0,
+      duration: const Duration(milliseconds: 120),
+      curve: Curves.easeOut,
+      child: InkWell(
+        onTap: widget.onTap,
+        onHighlightChanged: (value) {
+          if (mounted) setState(() => _pressed = value);
+        },
+        borderRadius: widget.borderRadius,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// Rounded icon chip — a tinted square with a centred icon, used on
+/// section tiles, subject tiles and section buttons.
+class IconChip extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final Color? backgroundColor;
+  final double size;
+  final double iconSize;
+
+  const IconChip({
+    super.key,
+    required this.icon,
+    required this.color,
+    this.backgroundColor,
+    this.size = 46,
+    this.iconSize = 24,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: backgroundColor ?? color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppRadii.md),
+      ),
+      child: Icon(icon, color: color, size: iconSize),
+    );
+  }
+}
+
 /// Website-style red gradient button — same as the site's
 /// `.zn-chapter-btn`.
 class GradientButton extends StatelessWidget {
@@ -19,39 +92,31 @@ class GradientButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return PressScale(
       onTap: onPressed,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: AppRadii.rMd,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         decoration: BoxDecoration(
           gradient: AppColors.primaryGradient,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 6,
-              offset: Offset(0, 2),
-            ),
-          ],
+          borderRadius: AppRadii.rMd,
+          boxShadow: AppShadows.brand,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (icon != null) ...[
               Icon(icon, color: Colors.white, size: 18),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
             ],
             Flexible(
               child: Text(
                 label,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: fontSize,
-                  fontWeight: FontWeight.bold,
-                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.button.copyWith(fontSize: fontSize),
               ),
             ),
           ],
@@ -86,44 +151,34 @@ class ClassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return PressScale(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: AppRadii.rXl,
       child: Container(
         decoration: BoxDecoration(
           gradient: gradient,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 8,
-              offset: Offset(0, 3),
-            ),
-          ],
+          borderRadius: AppRadii.rXl,
+          boxShadow: AppShadows.elevated,
         ),
-        padding: const EdgeInsets.all(14),
+        padding: AppSpacing.card,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.22),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: Colors.white, size: 22),
+            IconChip(
+              icon: icon,
+              color: Colors.white,
+              backgroundColor: Colors.white.withValues(alpha: 0.22),
+              size: 40,
+              iconSize: 22,
             ),
             const SizedBox(height: 10),
             Text(
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: AppTextStyles.titleMedium.copyWith(
                 color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
                 height: 1.2,
               ),
             ),
@@ -132,9 +187,8 @@ class ClassCard extends StatelessWidget {
               subtitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: AppTextStyles.caption.copyWith(
                 color: Colors.white70,
-                fontSize: 12,
                 height: 1.25,
               ),
             ),
@@ -170,46 +224,30 @@ class SectionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return PressScale(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: AppRadii.rLg,
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: AppRadii.rLg,
           border: Border.all(color: AppColors.divider),
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 8,
-              offset: Offset(0, 2),
-            ),
-          ],
+          boxShadow: AppShadows.card,
         ),
-        padding: const EdgeInsets.all(14),
+        padding: AppSpacing.card,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(13),
-              ),
-              child: Icon(icon, color: color, size: 24),
-            ),
+            IconChip(icon: icon, color: color),
             const SizedBox(height: 10),
             Text(
               title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: AppTextStyles.body.copyWith(
                 fontWeight: FontWeight.bold,
-                fontSize: 14.5,
                 height: 1.25,
-                color: AppColors.textDark,
               ),
             ),
             const SizedBox(height: 3),
@@ -217,8 +255,7 @@ class SectionTile extends StatelessWidget {
               subtitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textMuted,
+              style: AppTextStyles.caption.copyWith(
                 fontSize: 11.5,
                 height: 1.25,
               ),
@@ -249,26 +286,26 @@ class SectionHeader extends StatelessWidget {
             borderRadius: BorderRadius.all(Radius.circular(2)),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textDark,
-            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.titleMedium,
           ),
         ),
-        if (trailing != null)
-          Text(
-            trailing!,
-            style: const TextStyle(
-              color: AppColors.textMuted,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
+        if (trailing != null) ...[
+          const SizedBox(width: AppSpacing.sm),
+          Flexible(
+            child: Text(
+              trailing!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.label,
             ),
           ),
+        ],
       ],
     );
   }

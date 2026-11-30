@@ -526,6 +526,9 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       builder: (dialogContext) => PopScope(
         canPop: false,
         child: AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: const Text('Downloading'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -732,15 +735,20 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       bodyHtml = stripSyllabusDownloadSection(bodyHtml);
     }
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             widget.post.title,
-            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textDark,
+              height: 1.3,
+            ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Row(
             children: [
               const Icon(
@@ -781,6 +789,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
             ],
           ),
           const SizedBox(height: 14),
+          const Divider(height: 1, color: AppColors.divider),
+          const SizedBox(height: 16),
           if (postHasQuiz(widget.post)) _quizCard(),
           if (pdfRows.isNotEmpty) _pdfCard(pdfRows),
           if (alpFiles.isNotEmpty) _alpCard(alpFiles),
@@ -821,6 +831,12 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: _toggleOffline,
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
                   icon: Icon(
                     _isOffline
                         ? Icons.download_done
@@ -828,6 +844,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                   ),
                   label: Text(
                     _isOffline ? 'Saved Offline' : 'Save Offline',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
@@ -835,8 +853,18 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () => _openExternal(widget.post.link),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
                   icon: const Icon(Icons.open_in_browser),
-                  label: const Text('View on Website'),
+                  label: const Text(
+                    'View on Website',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
             ],
@@ -855,11 +883,11 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: AppColors.primaryGradient,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         boxShadow: const [
           BoxShadow(
             color: Colors.black26,
-            blurRadius: 6,
+            blurRadius: 8,
             offset: Offset(0, 3),
           ),
         ],
@@ -930,29 +958,48 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0xFFFFF3F3),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.primaryRed.withValues(alpha: 0.3)),
+        boxShadow: const [
+          BoxShadow(
+            color: AppColors.cardShadow,
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(
-                Icons.picture_as_pdf_outlined,
-                color: AppColors.primaryRed,
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: AppColors.primarySoft,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: const Icon(
+                  Icons.picture_as_pdf_outlined,
+                  color: AppColors.primaryRed,
+                  size: 20,
+                ),
               ),
-              SizedBox(width: 8),
-              Text(
+              const SizedBox(width: 10),
+              const Text(
                 'PDF Links',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 17,
+                  color: AppColors.textDark,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           for (final row in rows)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -964,9 +1011,13 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                       Expanded(
                         child: Text(
                           row.label,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
+                            color: AppColors.textDark,
+                            height: 1.3,
                           ),
                         ),
                       ),
@@ -1040,29 +1091,48 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0xFFFFF3F3),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.primaryRed.withValues(alpha: 0.3)),
+        boxShadow: const [
+          BoxShadow(
+            color: AppColors.cardShadow,
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(
-                Icons.picture_as_pdf_outlined,
-                color: AppColors.primaryRed,
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: AppColors.primarySoft,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: const Icon(
+                  Icons.picture_as_pdf_outlined,
+                  color: AppColors.primaryRed,
+                  size: 20,
+                ),
               ),
-              SizedBox(width: 8),
-              Text(
+              const SizedBox(width: 10),
+              const Text(
                 'ALP Test Papers',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 17,
+                  color: AppColors.textDark,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           for (final file in files)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -1071,7 +1141,13 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                   Expanded(
                     child: Text(
                       file.label,
-                      style: const TextStyle(fontSize: 14),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textDark,
+                        height: 1.3,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -1162,6 +1238,8 @@ class _AlpDownloadButtonState extends State<_AlpDownloadButton> {
             : counting
                 ? 'Please wait ${_secondsLeft}s...'
                 : 'Download',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.darkRed,

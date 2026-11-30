@@ -3,9 +3,12 @@ import '../models/wp_models.dart';
 import '../services/api_service.dart';
 import '../services/app_config.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_states.dart';
+import '../widgets/skeleton_widgets.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/post_list_view.dart';
+import '../widgets/post_tile.dart';
 import 'post_detail_screen.dart';
 import 'quiz_webview_screen.dart';
 
@@ -64,7 +67,22 @@ Future<void> openSubjectTests(
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const Center(child: CircularProgressIndicator()),
+      builder: (_) => Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const Padding(
+          padding: EdgeInsets.all(20),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(color: AppColors.primaryRed),
+              SizedBox(width: 16),
+              Text('Loading…', style: TextStyle(fontSize: 15)),
+            ],
+          ),
+        ),
+      ),
     );
     chapterCategoryId =
         await api.fetchChapterCategoryIdForSubject(subjectPost);
@@ -119,8 +137,16 @@ class _ChapterListScreenState extends State<ChapterListScreen> {
   @override
   void initState() {
     super.initState();
+    _load();
+  }
+
+  void _load() {
     _chaptersFuture = _api.fetchChapters(widget.parentCategoryId);
     _chapterPostsFuture = _api.fetchChapterPosts(widget.parentCategoryId);
+  }
+
+  void _retry() {
+    setState(_load);
   }
 
   @override
@@ -145,26 +171,21 @@ class _ChapterListScreenState extends State<ChapterListScreen> {
               future: _chaptersFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const SkeletonList(itemCount: 8);
                 }
                 if (snapshot.hasError) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
+                  return ErrorView(
+                    message:
                         'Chapters could not load. Please check your internet and try again.',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
-                        ),
-                      ),
-                    ),
+                    onRetry: _retry,
                   );
                 }
                 final chapters = snapshot.data ?? [];
                 if (chapters.isEmpty) {
-                  return const Center(
-                    child: Text('No chapters found for this subject.'),
+                  return const AppEmptyState(
+                    icon: Icons.quiz_outlined,
+                    title: 'No chapters found',
+                    subtitle: 'No chapters found for this subject.',
                   );
                 }
                 chapters.sort(
@@ -221,7 +242,7 @@ class _ChapterListScreenState extends State<ChapterListScreen> {
 }
 
 /// Topic list — all topics of a chapter (each topic is one quiz).
-class TopicListScreen extends StatelessWidget {
+class TopicListScreen extends StatefulWidget {
   final WpCategory chapter;
   final WpPost? chapterPost;
 
@@ -232,42 +253,71 @@ class TopicListScreen extends StatelessWidget {
   });
 
   @override
+  State<TopicListScreen> createState() => _TopicListScreenState();
+}
+
+class _TopicListScreenState extends State<TopicListScreen> {
+  final ApiService _api = ApiService();
+  late Future<List<WpPost>> _topicsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _topicsFuture = _api.fetchChapterTopics(widget.chapter.id);
+  }
+
+  @override
+  void dispose() {
+    _api.dispose();
+    super.dispose();
+  }
+
+  void _retry() {
+    setState(() {
+      _topicsFuture = _api.fetchChapterTopics(widget.chapter.id);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final api = ApiService();
     return Scaffold(
-      appBar: AppBar(title: Text(chapter.name)),
+      appBar: AppBar(title: Text(widget.chapter.name)),
       body: Column(
         children: [
-          if (chapterPost != null && chapterPost!.excerpt.isNotEmpty)
+          if (widget.chapterPost != null &&
+              widget.chapterPost!.excerpt.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
               child: Text(
-                chapterPost!.excerpt,
-                style: const TextStyle(color: AppColors.textMuted),
+                widget.chapterPost!.excerpt,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.textMuted,
+                  height: 1.5,
+                ),
               ),
             ),
           Expanded(
             child: FutureBuilder<List<WpPost>>(
-              future: api.fetchChapterTopics(chapter.id),
+              future: _topicsFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const SkeletonList(itemCount: 8);
                 }
                 if (snapshot.hasError) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Text(
+                  return ErrorView(
+                    message:
                         'Topics could not load. Please check your internet and try again.',
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
+                    onRetry: _retry,
                   );
                 }
                 final topics = snapshot.data ?? [];
                 if (topics.isEmpty) {
-                  return const Center(
-                    child: Text('No topics found for this chapter.'),
+                  return const AppEmptyState(
+                    icon: Icons.play_circle_outline,
+                    title: 'No topics found',
+                    subtitle: 'No topics found for this chapter.',
                   );
                 }
                 return ListView.builder(

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../models/wp_models.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_states.dart';
+import '../widgets/skeleton_widgets.dart';
 import '../widgets/post_tile.dart';
 import 'post_detail_screen.dart';
 
@@ -36,6 +38,14 @@ class _SearchScreenState extends State<SearchScreen> {
     });
   }
 
+  void _clearSearch() {
+    _controller.clear();
+    setState(() {
+      _searched = false;
+      _results = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -43,7 +53,7 @@ class _SearchScreenState extends State<SearchScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(12, 16, 12, 4),
             child: Row(
               children: [
                 Expanded(
@@ -51,15 +61,34 @@ class _SearchScreenState extends State<SearchScreen> {
                     controller: _controller,
                     textInputAction: TextInputAction.search,
                     onSubmitted: (_) => _search(),
+                    onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       hintText: 'E.g. Physics notes, Biology test...',
                       prefixIcon: const Icon(Icons.search),
+                      suffixIcon: _controller.text.isEmpty
+                          ? null
+                          : IconButton(
+                              icon: const Icon(Icons.clear, size: 20),
+                              tooltip: 'Clear',
+                              onPressed: _clearSearch,
+                            ),
                       filled: true,
                       fillColor: Colors.white,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(
                           color: AppColors.divider,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: AppColors.primaryRed,
+                          width: 1.5,
                         ),
                       ),
                     ),
@@ -68,6 +97,15 @@ class _SearchScreenState extends State<SearchScreen> {
                 const SizedBox(width: 8),
                 ElevatedButton(
                   onPressed: _search,
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 16,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                   child: const Text('Search'),
                 ),
               ],
@@ -75,33 +113,31 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           Expanded(
             child: !_searched
-                ? const Center(
-                    child: Text(
-                      'Type something to search.',
-                      style: TextStyle(color: AppColors.textMuted),
-                    ),
+                ? const AppEmptyState(
+                    icon: Icons.search,
+                    title: 'Search ZahidNotes',
+                    subtitle: 'Type something to search.',
                   )
                 : FutureBuilder<List<WpPost>>(
                     future: _results,
                     builder: (context, snapshot) {
                       if (snapshot.connectionState ==
                           ConnectionState.waiting) {
-                        return const LoadingView();
+                        return const SkeletonList();
                       }
                       if (snapshot.hasError) {
-                        return Center(
-                          child: Text(
-                            'Search failed. Please check your internet.',
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
-                            ),
-                          ),
+                        return ErrorView(
+                          message:
+                              'Search failed. Please check your internet.',
+                          onRetry: _search,
                         );
                       }
                       final posts = snapshot.data ?? [];
                       if (posts.isEmpty) {
-                        return const EmptyView(
-                          message: 'Nothing found. Try a different word.',
+                        return const AppEmptyState(
+                          icon: Icons.search_off_outlined,
+                          title: 'No results found',
+                          subtitle: 'Nothing found. Try a different word.',
                         );
                       }
                       return ListView.builder(

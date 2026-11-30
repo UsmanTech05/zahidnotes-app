@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/app_config.dart';
 import '../services/storage_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/common_widgets.dart';
 
 /// Settings — About, links aur data saaf karne ke options.
 class SettingsScreen extends StatelessWidget {
@@ -14,14 +16,32 @@ class SettingsScreen extends StatelessWidget {
     }
   }
 
+  /// Soft tinted icon chip used as the leading icon of every row.
+  Widget _iconChip(IconData icon, {Color color = AppColors.primaryRed}) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(11),
+      ),
+      child: Icon(icon, color: color, size: 21),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
+        padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: SectionHeader(title: 'About'),
+          ),
           ListTile(
-            leading: const Icon(Icons.info_outline),
+            leading: _iconChip(Icons.info_outline),
             title: const Text('About ZahidNotes'),
             subtitle: const Text(
               'Notes, tests, MCQs and syllabus for 9th, 10th, 1st Year and 2nd Year.',
@@ -30,7 +50,16 @@ class SettingsScreen extends StatelessWidget {
               showAboutDialog(
                 context: context,
                 applicationName: 'ZahidNotes',
-                applicationVersion: '1.0.1',
+                applicationVersion: '1.0.4',
+                applicationIcon: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.asset(
+                    'assets/images/zahidnotes_logo.png',
+                    width: 56,
+                    height: 56,
+                    fit: BoxFit.cover,
+                  ),
+                ),
                 applicationLegalese:
                     'Data: live from zahidnotes.com (WordPress REST API).',
                 children: const [
@@ -43,29 +72,35 @@ class SettingsScreen extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.language),
+            leading: _iconChip(Icons.language),
             title: const Text('Visit Website'),
             subtitle: const Text('zahidnotes.com'),
             onTap: () => _openUrl(AppLinks.website),
           ),
           ListTile(
-            leading: const Icon(Icons.privacy_tip_outlined),
+            leading: _iconChip(Icons.privacy_tip_outlined),
             title: const Text('Privacy Policy'),
             onTap: () => _openUrl(AppLinks.privacyPolicy),
           ),
           ListTile(
-            leading: const Icon(Icons.star_outline),
+            leading: _iconChip(Icons.star_outline),
             title: const Text('Rate on Play Store'),
             onTap: () => _openUrl(AppLinks.playStoreUrl),
           ),
-          const Divider(),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 20, 16, 8),
+            child: SectionHeader(title: 'Data'),
+          ),
           ListTile(
-            leading: const Icon(Icons.delete_outline),
+            leading: _iconChip(Icons.delete_outline),
             title: const Text('Clear Favourites'),
             onTap: () async {
               final confirm = await showDialog<bool>(
                 context: context,
                 builder: (ctx) => AlertDialog(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                   title: const Text('Clear Favourites?'),
                   content: const Text(
                     'All favourite posts will be deleted.',
@@ -98,10 +133,11 @@ class SettingsScreen extends StatelessWidget {
             },
           ),
           const Padding(
-            padding: EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(16, 24, 16, 16),
             child: Text(
-              'ZahidNotes v1.0.1 • com.zahidnotes.app',
-              style: TextStyle(color: Colors.grey, fontSize: 12),
+              'ZahidNotes v1.0.4 • com.zahidnotes.app',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.textMuted, fontSize: 12),
             ),
           ),
         ],

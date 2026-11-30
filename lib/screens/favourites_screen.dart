@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../models/wp_models.dart';
 import '../services/storage_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_states.dart';
+import '../widgets/skeleton_widgets.dart';
 import '../widgets/post_tile.dart';
 import 'post_detail_screen.dart';
 
@@ -29,14 +32,14 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const LoadingView();
+            return const SkeletonList();
           }
           final posts = snapshot.data ?? [];
           if (posts.isEmpty) {
-            return const EmptyView(
-              message:
-                  'No favourites yet.\nTap the ❤️ on any post.',
+            return const AppEmptyState(
               icon: Icons.favorite_border,
+              title: 'No favourites yet',
+              subtitle: 'Tap the heart icon on any post to save it here.',
             );
           }
           return ListView.builder(
@@ -54,7 +57,11 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
                   });
                 },
                 trailing: IconButton(
-                  icon: const Icon(Icons.favorite, color: Colors.red),
+                  icon: const Icon(
+                    Icons.favorite,
+                    color: AppColors.primaryRed,
+                  ),
+                  tooltip: 'Remove from favourites',
                   onPressed: () async {
                     await StorageService.toggleFavourite(posts[i]);
                     setState(() {

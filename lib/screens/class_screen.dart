@@ -4,15 +4,17 @@ import '../services/api_service.dart';
 import '../services/app_config.dart';
 import '../theme/app_theme.dart';
 import '../widgets/banner_ad_widget.dart';
+import '../widgets/common_widgets.dart';
 import '../widgets/post_tile.dart';
+import '../widgets/skeleton_widgets.dart';
 import 'subject_screen.dart';
 
-/// Class screen — subjects groups ke hisaab se:
+/// Class screen — subjects grouped:
 /// Compulsory Subjects / Science / Arts (& Commerce).
 ///
-/// Subjects live API se aate hain (Notes categories ke neeche),
-/// is liye website par subject add/remove hote hi list update
-/// ho jati hai.
+/// Subjects come live from the API (under the Notes categories),
+/// so the list updates as soon as a subject is added or removed
+/// on the website.
 class ClassScreen extends StatefulWidget {
   final ClassInfo classInfo;
 
@@ -54,11 +56,12 @@ class _ClassScreenState extends State<ClassScreen> {
               future: _future,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const LoadingView();
+                  return const SkeletonSubjectGrid(itemCount: 6);
                 }
                 if (snapshot.hasError) {
                   return ErrorView(
-                    message: 'Subjects could not load. Please check your internet.',
+                    message:
+                        'Subjects could not load. Please check your internet.',
                     onRetry: () {
                       setState(() {
                         _future =
@@ -70,25 +73,26 @@ class _ClassScreenState extends State<ClassScreen> {
                 final groups = snapshot.data ?? {};
                 if (groups.isEmpty) {
                   return const EmptyView(
-                    message: 'No subjects found for this class.'
+                    message: 'No subjects found for this class.',
                   );
                 }
                 final total =
                     groups.values.fold<int>(0, (sum, l) => sum + l.length);
                 return ListView(
-                  padding: const EdgeInsets.all(16),
+                  physics: const BouncingScrollPhysics(),
+                  padding: AppSpacing.page,
                   children: [
                     Text(
                       '$total Subjects — Choose Your Subject',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: AppTextStyles.titleSmall,
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.md),
                     for (final entry in groups.entries) ...[
-                      _groupHeader(entry.key),
-                      const SizedBox(height: 8),
+                      SectionHeader(
+                        title: entry.key,
+                        trailing: '${entry.value.length} subjects',
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
                       GridView.count(
                         crossAxisCount: 2,
                         shrinkWrap: true,
@@ -114,28 +118,8 @@ class _ClassScreenState extends State<ClassScreen> {
     );
   }
 
-  Widget _groupHeader(String name) {
-    return Row(
-      children: [
-        Container(
-          width: 4,
-          height: 22,
-          decoration: const BoxDecoration(
-            gradient: AppColors.primaryGradient,
-            borderRadius: BorderRadius.all(Radius.circular(2)),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          name,
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-        ),
-      ],
-    );
-  }
-
   Widget _subjectTile(BuildContext context, WpCategory subject) {
-    return InkWell(
+    return PressScale(
       onTap: () {
         Navigator.push(
           context,
@@ -147,29 +131,31 @@ class _ClassScreenState extends State<ClassScreen> {
           ),
         );
       },
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: AppRadii.rMd,
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: AppRadii.rMd,
           border: Border.all(color: AppColors.divider),
+          boxShadow: AppShadows.card,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         alignment: Alignment.centerLeft,
         child: Row(
           children: [
-            const Icon(
-              Icons.menu_book,
+            const IconChip(
+              icon: Icons.menu_book,
               color: AppColors.primaryRed,
-              size: 20,
+              size: 32,
+              iconSize: 18,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
                 subject.name,
-                style: const TextStyle(
+                style: AppTextStyles.body.copyWith(
                   fontWeight: FontWeight.w600,
-                  fontSize: 14,
+                  height: 1.25,
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

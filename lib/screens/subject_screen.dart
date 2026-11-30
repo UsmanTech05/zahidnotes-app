@@ -7,6 +7,7 @@ import '../widgets/banner_ad_widget.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/post_list_view.dart';
 import '../widgets/post_tile.dart';
+import '../widgets/skeleton_widgets.dart';
 import 'post_detail_screen.dart';
 import 'online_tests_screen.dart';
 
@@ -67,8 +68,14 @@ class _SubjectScreenState extends State<SubjectScreen> {
   /// Selected section's index in [_sections] (Notes first).
   int _selectedIndex = 0;
 
-  /// Section widgets are built lazily on first tap and then kept, so
-  /// switching back to a section never refetches its list.
+  /// Section widgets are built lazily on first tap and then kept.
+  ///
+  /// Each section's list carries a [ValueKey] for its section: the
+  /// lists are all the same widget type ([PostListView]), so without
+  /// a key Flutter would reuse the first section's state (and its
+  /// already-loaded future) when switching sections, and the new
+  /// section's list would never load. A section remounts (and
+  /// refetches) when it is selected again.
   final Map<int, Widget> _sectionWidgets = {};
 
   @override
@@ -106,7 +113,12 @@ class _SubjectScreenState extends State<SubjectScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.sm,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -156,6 +168,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
       case SectionType.notes:
         // Notes — subject ki apni category
         return PostListView(
+          key: const ValueKey(SectionType.notes),
           load: () => _api.fetchPosts(
             categoryId: widget.subject.id,
           ),
@@ -164,6 +177,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
         );
       case SectionType.testPapers:
         return PostListView(
+          key: const ValueKey(SectionType.testPapers),
           load: () => _filteredPosts(SectionType.testPapers),
           onTap: _openPost,
           emptyMessage: 'No test papers found.',
@@ -172,18 +186,21 @@ class _SubjectScreenState extends State<SubjectScreen> {
         return _onlineTestsTab();
       case SectionType.mcqs:
         return PostListView(
+          key: const ValueKey(SectionType.mcqs),
           load: () => _filteredPosts(SectionType.mcqs),
           onTap: _openPost,
           emptyMessage: 'No MCQs found.',
         );
       case SectionType.pairingScheme:
         return PostListView(
+          key: const ValueKey(SectionType.pairingScheme),
           load: () => _filteredPosts(SectionType.pairingScheme),
           onTap: _openPost,
           emptyMessage: 'No pairing scheme found.',
         );
       case SectionType.guessPapers:
         return PostListView(
+          key: const ValueKey(SectionType.guessPapers),
           load: () => _filteredPosts(SectionType.guessPapers),
           onTap: _openPost,
           emptyMessage: 'No guess papers found.',
@@ -213,38 +230,13 @@ class _SubjectScreenState extends State<SubjectScreen> {
             final subjectPost = posts.first;
             return Padding(
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-              child: InkWell(
-                onTap: () => openSubjectTests(
+              child: GradientButton(
+                label: 'View Chapter-wise Tests',
+                icon: Icons.quiz_outlined,
+                onPressed: () => openSubjectTests(
                   context,
                   widget.classInfo,
                   subjectPost,
-                ),
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 14,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: AppColors.primaryGradient,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.quiz_outlined, color: Colors.white),
-                      SizedBox(width: 8),
-                      Text(
-                        'View Chapter-wise Tests',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
               ),
             );
@@ -252,6 +244,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
         ),
         Expanded(
           child: PostListView(
+            key: const ValueKey(SectionType.onlineTests),
             load: () => _filteredPosts(SectionType.onlineTests),
             onTap: _openPost,
             emptyMessage: 'No online tests found.',
@@ -266,12 +259,19 @@ class _SubjectScreenState extends State<SubjectScreen> {
       future: _api.fetchSyllabusPost(widget.classInfo),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const SkeletonDetail();
         }
         final post = snapshot.data;
         if (post == null) {
           return const Center(
-            child: Text('Syllabus not found.'),
+            child: Padding(
+              padding: AppSpacing.page,
+              child: Text(
+                'Syllabus not found.',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodySmall,
+              ),
+            ),
           );
         }
         return PostDetailScreen(post: post, embedded: true);
@@ -296,41 +296,28 @@ class _SectionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return PressScale(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: AppRadii.rMd,
       child: Container(
         decoration: BoxDecoration(
           gradient: selected ? AppColors.primaryGradient : null,
           color: selected ? null : Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: AppRadii.rMd,
           border: selected ? null : Border.all(color: AppColors.divider),
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 6,
-              offset: Offset(0, 2),
-            ),
-          ],
+          boxShadow: selected ? AppShadows.brand : AppShadows.card,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         child: Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: selected
-                    ? Colors.white.withValues(alpha: 0.22)
-                    : AppColors.primarySoft,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                section.icon,
-                color:
-                    selected ? Colors.white : AppColors.primaryRed,
-                size: 20,
-              ),
+            IconChip(
+              icon: section.icon,
+              color: selected ? Colors.white : AppColors.primaryRed,
+              backgroundColor: selected
+                  ? Colors.white.withValues(alpha: 0.22)
+                  : AppColors.primarySoft,
+              size: 36,
+              iconSize: 20,
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -338,7 +325,7 @@ class _SectionButton extends StatelessWidget {
                 section.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: AppTextStyles.body.copyWith(
                   color: selected ? Colors.white : AppColors.textDark,
                   fontWeight: FontWeight.bold,
                   fontSize: 13.5,

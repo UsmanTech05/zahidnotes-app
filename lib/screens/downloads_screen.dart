@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../models/wp_models.dart';
 import '../services/storage_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_states.dart';
+import '../widgets/skeleton_widgets.dart';
 import '../widgets/post_tile.dart';
 import 'post_detail_screen.dart';
 
@@ -33,14 +36,15 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const LoadingView();
+            return const SkeletonList();
           }
           final posts = snapshot.data ?? [];
           if (posts.isEmpty) {
-            return const EmptyView(
-              message:
-                  'Nothing saved offline yet.\nTap "Save Offline" on any post.',
+            return const AppEmptyState(
               icon: Icons.download_outlined,
+              title: 'Nothing saved offline yet',
+              subtitle:
+                  'Tap "Save Offline" on any post to read it without internet.',
             );
           }
           return ListView.builder(
@@ -56,7 +60,11 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                   });
                 },
                 trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline),
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: AppColors.textMuted,
+                  ),
+                  tooltip: 'Remove from downloads',
                   onPressed: () async {
                     await StorageService.toggleOffline(posts[i]);
                     setState(() {

@@ -30,12 +30,12 @@ class HomeScreen extends StatelessWidget {
         title: Row(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: AppRadii.rSm,
               child: Container(
                 color: Colors.white,
                 padding: const EdgeInsets.all(2),
                 child: Image.asset(
-                  'assets/icon/icon.png',
+                  'assets/images/zahidnotes_logo.png',
                   width: 30,
                   height: 30,
                   errorBuilder: (_, _, _) => const Icon(
@@ -47,23 +47,22 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     'ZahidNotes',
-                    style: TextStyle(
+                    style: AppTextStyles.titleLarge.copyWith(
                       fontSize: 19,
-                      fontWeight: FontWeight.bold,
                       color: Colors.white,
                       height: 1.1,
                     ),
                   ),
                   Text(
                     'Punjab Board • Notes & Tests',
-                    style: TextStyle(
+                    style: AppTextStyles.caption.copyWith(
                       fontSize: 11,
                       color: Colors.white70,
                       height: 1.2,
@@ -91,12 +90,18 @@ class HomeScreen extends StatelessWidget {
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Search bar
-                  InkWell(
+                  PressScale(
                     onTap: () {
                       Navigator.push(
                         context,
@@ -105,35 +110,36 @@ class HomeScreen extends StatelessWidget {
                         ),
                       );
                     },
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: AppRadii.rLg,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
+                        horizontal: AppSpacing.lg,
                         vertical: 14,
                       ),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: AppRadii.rLg,
                         border: Border.all(color: AppColors.divider),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black12,
-                            blurRadius: 8,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                        boxShadow: AppShadows.card,
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
-                          Icon(Icons.search, color: AppColors.textMuted),
-                          SizedBox(width: 10),
+                          const Icon(
+                            Icons.search,
+                            color: AppColors.textMuted,
+                          ),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               'Search notes, tests, MCQs...',
-                              style: TextStyle(color: AppColors.textMuted),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.body.copyWith(
+                                color: AppColors.textMuted,
+                              ),
                             ),
                           ),
-                          Icon(
+                          const Icon(
                             Icons.tune,
                             color: AppColors.textMuted,
                             size: 18,
@@ -142,19 +148,19 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.xl),
                   const SectionHeader(
                     title: 'Select Your Class',
                     trailing: '4 Classes',
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.md),
                   // Class cards — 2x2 grid, tall cells so titles fit.
                   GridView.count(
                     crossAxisCount: 2,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
+                    crossAxisSpacing: AppSpacing.md,
+                    mainAxisSpacing: AppSpacing.md,
                     childAspectRatio: 1.28,
                     children: [
                       for (final c in classes)
@@ -179,19 +185,15 @@ class HomeScreen extends StatelessWidget {
                   const SizedBox(height: 6),
                   const Text(
                     'Choose a section, then your class — live data from zahidnotes.com.',
-                    style: TextStyle(
-                      color: AppColors.textMuted,
-                      fontSize: 13,
-                      height: 1.4,
-                    ),
+                    style: AppTextStyles.bodySmall,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.md),
                   GridView.count(
                     crossAxisCount: 2,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
+                    crossAxisSpacing: AppSpacing.md,
+                    mainAxisSpacing: AppSpacing.md,
                     childAspectRatio: 1.08,
                     children: [
                       for (final s in SectionType.values)
@@ -221,9 +223,9 @@ class HomeScreen extends StatelessWidget {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.xl),
                   // Smart Syllabus banner (kept as-is)
-                  InkWell(
+                  PressScale(
                     onTap: () {
                       Navigator.push(
                         context,
@@ -232,53 +234,49 @@ class HomeScreen extends StatelessWidget {
                         ),
                       );
                     },
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: AppRadii.rXl,
                     child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
                         gradient: AppColors.primaryGradient,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black12,
-                            blurRadius: 8,
-                            offset: Offset(0, 3),
-                          ),
-                        ],
+                        borderRadius: AppRadii.rXl,
+                        boxShadow: AppShadows.brand,
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.picture_as_pdf_outlined,
                             color: Colors.white,
                             size: 36,
                           ),
-                          SizedBox(width: 12),
+                          const SizedBox(width: AppSpacing.md),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   'Smart Syllabus (ALP) 2027',
-                                  style: TextStyle(
-                                    color: Colors.white,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyles.titleMedium.copyWith(
                                     fontSize: 17,
-                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
                                   ),
                                 ),
-                                SizedBox(height: 2),
+                                const SizedBox(height: 2),
                                 Text(
                                   'View / Download PDFs for all classes',
-                                  style: TextStyle(
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyles.bodySmall.copyWith(
                                     color: Colors.white70,
-                                    fontSize: 13,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          Icon(
+                          const Icon(
                             Icons.chevron_right,
                             color: Colors.white,
                           ),
@@ -290,13 +288,9 @@ class HomeScreen extends StatelessWidget {
                   const Text(
                     'All content comes live from zahidnotes.com — new notes or tests on the website appear here automatically.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors.textMuted,
-                      fontSize: 12.5,
-                      height: 1.5,
-                    ),
+                    style: AppTextStyles.caption,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                 ],
               ),
             ),

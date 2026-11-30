@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'services/ads_service.dart';
-import 'screens/home_screen.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
+import 'widgets/app_states.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,8 +18,18 @@ class ZahidNotesApp extends StatelessWidget {
     return MaterialApp(
       title: 'ZahidNotes',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      home: const HomeScreen(),
+      theme: AppTheme.light().copyWith(
+        // Gentle slide + fade on every push, so navigation feels
+        // smooth without slowing down (see
+        // FadeSlidePageTransitionsBuilder).
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: FadeSlidePageTransitionsBuilder(),
+            TargetPlatform.iOS: FadeSlidePageTransitionsBuilder(),
+          },
+        ),
+      ),
+      home: const SplashScreen(),
     );
   }
 }

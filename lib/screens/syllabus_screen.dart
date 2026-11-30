@@ -4,13 +4,14 @@ import '../services/api_service.dart';
 import '../services/app_config.dart';
 import '../theme/app_theme.dart';
 import '../widgets/banner_ad_widget.dart';
+import '../widgets/skeleton_widgets.dart';
 import 'post_detail_screen.dart';
 
-/// Smart Syllabus (ALP) 2027 — chaaron classes.
+/// Smart Syllabus (ALP) 2027 — all four classes.
 ///
-/// Syllabus post website se live aata hai (slug se). Us ke andar
-/// ki View/Download table bhi website wali hi dikhti hai — PDF
-/// links bahar browser/Drive mein khulte hain.
+/// The syllabus post comes live from the website (by slug). Its
+/// View/Download table is the website's own — PDF links open
+/// outside, in the browser / Drive.
 class SyllabusScreen extends StatefulWidget {
   const SyllabusScreen({super.key});
 
@@ -34,25 +35,38 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
       appBar: AppBar(title: const Text('Smart Syllabus (ALP) 2027')),
       body: Column(
         children: [
-          // Class selector (dropdown jaisa — chips)
+          // Class selector (chips)
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-            color: Colors.white,
+            padding: const EdgeInsets.symmetric(
+              vertical: AppSpacing.md,
+              horizontal: AppSpacing.md,
+            ),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              border: Border(
+                bottom: BorderSide(color: AppColors.divider),
+              ),
+              boxShadow: AppShadows.card,
+            ),
             child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
               children: [
                 for (final c in classes)
                   ChoiceChip(
                     label: Text(c.name),
                     selected: _selected == c,
                     selectedColor: AppColors.primaryRed,
-                    labelStyle: TextStyle(
+                    labelStyle: AppTextStyles.label.copyWith(
                       color: _selected == c
                           ? Colors.white
                           : AppColors.textDark,
-                      fontWeight: FontWeight.bold,
+                    ),
+                    side: BorderSide(
+                      color: _selected == c
+                          ? Colors.transparent
+                          : AppColors.divider,
                     ),
                     onSelected: (_) {
                       setState(() => _selected = c);
@@ -66,16 +80,16 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
               future: _api.fetchSyllabusPost(_selected),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const SkeletonDetail();
                 }
                 if (snapshot.hasError || snapshot.data == null) {
                   return Center(
                     child: Padding(
-                      padding: const EdgeInsets.all(24),
+                      padding: AppSpacing.page,
                       child: Text(
                         '${_selected.name} Smart Syllabus not found. Please check your internet.',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: AppColors.textMuted),
+                        style: AppTextStyles.bodySmall,
                       ),
                     ),
                   );
