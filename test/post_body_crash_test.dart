@@ -87,17 +87,23 @@ void main() {
   }
 
   group('Bug 1 reproduction (parser level)', () {
-    // NOTE: the thrown error's runtime type is LateError (its
-    // message reads "LateInitializationError: Field ..."). The
-    // name LateInitializationError is not usable as a type in this
-    // SDK, so assert on LateError instead.
+    // NOTE: neither LateInitializationError nor LateError is
+    // usable as a type in this SDK, so assert on the error's
+    // message instead — it reads "LateInitializationError:
+    // Field '_currentProperty...' has not been initialized.".
     test('live 26690 <style> block crashes flutter_html CSS parsing', () {
       final css =
           styleBlockOf(fixture('pairing_general_science_tech_26690.html'));
       expect(css, contains('@media (max-width:767px)'));
       expect(
         () => parseExternalCss(css, null),
-        throwsA(isA<LateError>()),
+        throwsA(
+          predicate(
+            (e) =>
+                e is Error &&
+                e.toString().contains('LateInitializationError'),
+          ),
+        ),
       );
     });
 
@@ -107,7 +113,13 @@ void main() {
       expect(css, contains('@media(max-width:767px)'));
       expect(
         () => parseExternalCss(css, null),
-        throwsA(isA<LateError>()),
+        throwsA(
+          predicate(
+            (e) =>
+                e is Error &&
+                e.toString().contains('LateInitializationError'),
+          ),
+        ),
       );
     });
 
@@ -117,7 +129,13 @@ void main() {
       expect(css, contains('@media(max-width:767px)'));
       expect(
         () => parseExternalCss(css, null),
-        throwsA(isA<LateError>()),
+        throwsA(
+          predicate(
+            (e) =>
+                e is Error &&
+                e.toString().contains('LateInitializationError'),
+          ),
+        ),
       );
     });
 
