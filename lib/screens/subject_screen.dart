@@ -32,11 +32,18 @@ class SubjectScreen extends StatefulWidget {
   /// Production callers leave this null and a live client is used.
   final ApiService? api;
 
+  /// Whether to show the banner ad at the bottom. Production
+  /// callers leave this on. Widget tests turn it off: a real
+  /// BannerAd calls `load()` on the AdMob platform channel, which
+  /// has no platform side in a widget test.
+  final bool showAds;
+
   const SubjectScreen({
     super.key,
     required this.classInfo,
     required this.subject,
     this.api,
+    this.showAds = true,
   });
 
   @override
@@ -138,7 +145,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
               () => _buildSection(_sections[_selectedIndex]),
             ),
           ),
-          const BannerAdWidget(),
+          if (widget.showAds) const BannerAdWidget(),
         ],
       ),
     );

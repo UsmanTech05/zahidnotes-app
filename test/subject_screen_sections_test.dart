@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -26,22 +25,12 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    // BannerAdWidget creates a real BannerAd and calls load(); in a
-    // widget test there is no AdMob platform side, so answer the
-    // channel calls with null instead of throwing MissingPluginException.
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/google_mobile_ads'),
-      (MethodCall call) async => null,
-    );
-  });
-
-  tearDown(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/google_mobile_ads'),
-      null,
-    );
+    // No AdMob channel mock here: BannerAdWidget is disabled in
+    // these tests via `showAds: false` (see pumpSubject). A real
+    // BannerAd calls load() on the AdMob platform channel, which
+    // has no platform side in a widget test — mocking that channel
+    // with a null reply corrupts the message codec and fails
+    // every test that pumps this screen.
   });
 
   Map<String, dynamic> postJson({
@@ -123,6 +112,7 @@ void main() {
           classInfo: classes[0],
           subject: subject,
           api: ApiService(client: MockClient(handle)),
+          showAds: false,
         ),
       ),
     );

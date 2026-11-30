@@ -87,13 +87,23 @@ void main() {
   }
 
   group('Bug 1 reproduction (parser level)', () {
+    // NOTE: the thrown error's runtime type prints as
+    // LateInitializationError, but that name is not usable as a type
+    // in this SDK, so the tests below assert on the runtime type
+    // name instead of `isA<LateInitializationError>()`.
     test('live 26690 <style> block crashes flutter_html CSS parsing', () {
       final css =
           styleBlockOf(fixture('pairing_general_science_tech_26690.html'));
       expect(css, contains('@media (max-width:767px)'));
       expect(
         () => parseExternalCss(css, null),
-        throwsA(isA<LateInitializationError>()),
+        throwsA(
+          predicate(
+            (e) =>
+                e is Error &&
+                e.runtimeType.toString().contains('LateInitialization'),
+          ),
+        ),
       );
     });
 
@@ -103,7 +113,13 @@ void main() {
       expect(css, contains('@media(max-width:767px)'));
       expect(
         () => parseExternalCss(css, null),
-        throwsA(isA<LateInitializationError>()),
+        throwsA(
+          predicate(
+            (e) =>
+                e is Error &&
+                e.runtimeType.toString().contains('LateInitialization'),
+          ),
+        ),
       );
     });
 
@@ -113,7 +129,13 @@ void main() {
       expect(css, contains('@media(max-width:767px)'));
       expect(
         () => parseExternalCss(css, null),
-        throwsA(isA<LateInitializationError>()),
+        throwsA(
+          predicate(
+            (e) =>
+                e is Error &&
+                e.runtimeType.toString().contains('LateInitialization'),
+          ),
+        ),
       );
     });
 
