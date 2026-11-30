@@ -50,12 +50,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
               return PostTile(
                 post: posts[i],
                 onTap: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => PostDetailScreen(post: posts[i]),
-                    ),
-                  );
+                  await openPost(context, posts[i]);
                   setState(() {
                     _future = StorageService.getOfflinePosts();
                   });

@@ -7,7 +7,6 @@ import '../widgets/banner_ad_widget.dart';
 import '../widgets/post_list_view.dart';
 import 'post_detail_screen.dart';
 import 'online_tests_screen.dart';
-import 'quiz_webview_screen.dart';
 
 /// Subject screen — tabs:
 /// Notes | Test Papers | Online Tests | MCQs | Pairing Scheme |
@@ -54,22 +53,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
   void _openPost(WpPost post) {
     // A post holding a Quiz Maker quiz only works in a WebView
     // (it needs JavaScript) — never as static HTML.
-    if (postHasQuiz(post)) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => QuizWebViewScreen(
-            url: post.link,
-            title: post.title,
-          ),
-        ),
-      );
-      return;
-    }
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => PostDetailScreen(post: post)),
-    );
+    openPost(context, post);
   }
 
   @override

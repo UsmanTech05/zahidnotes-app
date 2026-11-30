@@ -8,7 +8,7 @@ description: >-
 # pub.dev using `flutter pub publish`. This is a private app.
 publish_to: 'none'
 
-version: 1.0.1+2
+version: 1.0.2+3
 
 environment:
   sdk: ^3.8.0
@@ -32,6 +32,7 @@ dependencies:
   google_mobile_ads: ^7.0.0
   # Favourites aur offline saved posts ke liye
   shared_preferences: ^2.5.3
+  background_downloader: ^9.6.7
 
 dev_dependencies:
   flutter_test:

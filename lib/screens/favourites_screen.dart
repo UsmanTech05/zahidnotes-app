@@ -46,12 +46,7 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
               return PostTile(
                 post: posts[i],
                 onTap: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => PostDetailScreen(post: posts[i]),
-                    ),
-                  );
+                  await openPost(context, posts[i]);
                   // Wapas aane par list refresh karein (unfavourite ho
                   // sakta hai).
                   setState(() {

@@ -111,13 +111,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           return PostTile(
                             post: posts[i],
                             onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      PostDetailScreen(post: posts[i]),
-                                ),
-                              );
+                              openPost(context, posts[i]);
                             },
                           );
                         },

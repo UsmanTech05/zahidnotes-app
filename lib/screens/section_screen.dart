@@ -34,12 +34,7 @@ class SectionScreen extends StatelessWidget {
                 categoryId: section.categoryIdFor(classInfo),
               ),
               onTap: (post) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => PostDetailScreen(post: post),
-                  ),
-                );
+                openPost(context, post);
               },
               emptyMessage:
                   'No ${section.title} found for ${classInfo.name} yet.',
