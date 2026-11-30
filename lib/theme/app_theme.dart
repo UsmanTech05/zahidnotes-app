@@ -82,11 +82,6 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12),
         ),
       ),
-      tabBarTheme: const TabBarThemeData(
-        labelColor: AppColors.primaryRed,
-        unselectedLabelColor: AppColors.textMuted,
-        indicatorColor: AppColors.primaryRed,
-      ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: AppColors.primaryRed,
         foregroundColor: Colors.white,

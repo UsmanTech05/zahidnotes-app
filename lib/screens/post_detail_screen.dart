@@ -2,6 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
+// Pre-flight for Bug 1: run the exact CSS parsing flutter_html will run
+// while building [Html], ahead of the build and inside try/catch (see
+// [preflightHtmlForRender]). The parser lives in flutter_html's src/
+// folder, so this is an implementation import — deliberate, not an
+// accident: no public API exposes that parse step, and if a future
+// flutter_html upgrade moves it, the build fails loudly here instead of
+// silently losing the safety net at runtime.
+// ignore: implementation_imports
+import 'package:flutter_html/src/css_parser.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/wp_models.dart';
 import '../services/api_service.dart';
@@ -29,8 +38,7 @@ Future<void> openPost(BuildContext context, WpPost post) {
 
 /// Strip layout the in-app HTML renderer cannot do.
 ///
-/// flutter_html 3.0.0 has two layout holes that collapse post content
-/// to ZERO width, so its text renders one character per line (Bug 2):
+/// flutter_html 3.0.0 has three holes that break post content:
 ///
 /// 1. Percentage widths: `expressionToLengthOrPercent` has no
 ///    `PercentageTerm` branch, so `width: 100%` parses to `Width(0)`
@@ -49,6 +57,33 @@ Future<void> openPost(BuildContext context, WpPost post) {
 /// are kept. (`max-width`/`min-width` need no handling — flutter_html
 /// ignores them entirely — and percentage `font-size` IS parsed
 /// correctly, so it is left alone.)
+///
+/// 3. CSS at-rules in `<style>` blocks crash flutter_html 3.0.0's CSS
+///    visitor outright (Bug 1): its `DeclarationVisitor` keeps the
+///    current property in a `late` field that is only set when a plain
+///    declaration is visited — but csslib's visitor walks an `@media`
+///    rule's media query (e.g. `max-width:767px`) BEFORE its inner
+///    rules, so a `<style>` block that starts with (or consists only
+///    of) an `@media` rule throws `LateInitializationError: Field
+///    '_currentProperty' has not been initialized` while [Html] builds
+///    — the whole body becomes the red error screen. Pairing Scheme
+///    posts carry exactly such a block: the Drive PDF preview's
+///    responsive snippet, e.g. post 26690
+///    `@media (max-width:767px){.elementor-widget-html
+///    iframe{width:100%!important;height:480px!important;}}`
+///    (posts 26900/26891/26947 carry the same snippet with
+///    `.wp-block-html`). The `@keyframes` block selectors and `@import`
+///    media queries reach the same unguarded code path, so EVERY
+///    at-rule is stripped from `<style>` blocks here. Plain rule sets
+///    are kept verbatim — flutter_html only ever applies those (an
+///    at-rule's inner rules are stored under the at-rule's own text,
+///    which never matches an element selector), so stripping them
+///    loses no rendering; the Drive preview itself is covered by the
+///    PDF Links card above the body. A post whose `@media` comes AFTER
+///    plain rules (e.g. Test Papers 13297) never crashed, because the
+///    first declaration had already set the field — the crash depends
+///    on rule ORDER inside the joined `<style>` text, which is why it
+///    looked like one post was broken and the rest were fine.
 String sanitizeHtmlForRender(String html) {
   var out = html
       .replaceAllMapped(
@@ -79,7 +114,287 @@ String sanitizeHtmlForRender(String html) {
         RegExp(r'(?<![\w-])height\s*:\s*[\d.]+\s*%', caseSensitive: false),
         (_) => 'height:auto',
       );
+  // At-rules in <style> blocks crash the reader (see 3 above) — strip
+  // them, keeping plain rule sets untouched.
+  out = out.replaceAllMapped(
+    RegExp(r'<style[^>]*>(.*?)</style>', caseSensitive: false, dotAll: true),
+    (m) => '<style>${_stripCssAtRules(m.group(1)!)}</style>',
+  );
   return out;
+}
+
+/// Remove every CSS at-rule (`@media`, `@keyframes`, `@import`,
+/// `@supports`, `@font-face`, `@page`, `@document`, `@charset`,
+/// `@namespace`, vendor-prefixed variants, ...) from a `<style>` block's
+/// contents, keeping plain rule sets verbatim.
+///
+/// A block at-rule is skipped from its `@name` through its prelude
+/// (`@media (max-width:767px)` — the prelude can hold parentheses,
+/// strings and comments, but never a bare `;` or `{`) to its matching
+/// closing brace (braces nested inside it are counted); a statement
+/// at-rule (`@import ...;`) is skipped to its terminating `;`. CSS
+/// comments and quoted strings are copied through untouched (and skipped
+/// over while scanning) so an `@`, a brace or a semicolon inside them is
+/// never mistaken for a rule boundary. Anything that is not a
+/// well-formed at-rule (a bare `@` with no rule name after it) is kept.
+String _stripCssAtRules(String css) {
+  final out = StringBuffer();
+
+  // Index just past a CSS comment or quoted string starting at [i],
+  // or null if neither starts there.
+  int? skipLiteral(int i) {
+    if (css.startsWith('/*', i)) {
+      final end = css.indexOf('*/', i + 2);
+      return end == -1 ? css.length : end + 2;
+    }
+    final ch = css[i];
+    if (ch == '"' || ch == "'") {
+      var j = i + 1;
+      while (j < css.length && css[j] != ch) {
+        if (css[j] == '\\') j++;
+        j++;
+      }
+      return j < css.length ? j + 1 : j;
+    }
+    return null;
+  }
+
+  var i = 0;
+  var skipDepth = 0; // > 0 while inside a skipped at-rule block.
+  while (i < css.length) {
+    final litEnd = skipLiteral(i);
+    if (litEnd != null) {
+      if (skipDepth == 0) out.write(css.substring(i, litEnd));
+      i = litEnd;
+      continue;
+    }
+    final ch = css[i];
+    if (skipDepth > 0) {
+      if (ch == '{') skipDepth++;
+      if (ch == '}') skipDepth--;
+      i++;
+      continue;
+    }
+    if (ch == '@') {
+      final name =
+          RegExp(r'@-?[a-zA-Z]+(?:-[a-zA-Z]+)*').matchAsPrefix(css, i);
+      if (name != null) {
+        // Scan the prelude to the opening brace (block rule) or the
+        // terminating semicolon (statement rule).
+        var j = name.end;
+        var parens = 0;
+        var isBlock = false;
+        var done = false;
+        while (j < css.length && !done) {
+          final end = skipLiteral(j);
+          if (end != null) {
+            j = end;
+            continue;
+          }
+          final p = css[j];
+          if (p == '(') {
+            parens++;
+          } else if (p == ')') {
+            if (parens > 0) parens--;
+          } else if (parens == 0 && p == '{') {
+            isBlock = true;
+            done = true;
+          } else if (parens == 0 && p == ';') {
+            done = true;
+          }
+          if (!done) j++;
+        }
+        if (isBlock) {
+          skipDepth = 1;
+          i = j + 1;
+        } else {
+          i = j < css.length && css[j] == ';' ? j + 1 : j;
+        }
+        continue;
+      }
+      // A bare '@' that starts no rule: keep it.
+    }
+    out.write(ch);
+    i++;
+  }
+  return out.toString();
+}
+
+/// True when the CSS flutter_html is about to parse for [html] parses
+/// without throwing: the joined contents of every `<style>` block (the
+/// same join flutter_html's `styleTree` does) through [parseExternalCss],
+/// and every inline `style="..."` attribute through [inlineCssToStyle].
+/// Any throw — the Bug 1 `LateInitializationError` or any other visitor
+/// failure on markup nobody has seen yet — returns false instead of
+/// propagating.
+bool _cssParsesCleanly(String html) {
+  try {
+    final styleContents = RegExp(
+      r'<style[^>]*>(.*?)(?:</style>|$)',
+      caseSensitive: false,
+      dotAll: true,
+    ).allMatches(html).map((m) => m.group(1) ?? '').join();
+    parseExternalCss(styleContents, null);
+    final inlineStyles = RegExp(
+      r'''\sstyle\s*=\s*("[^"]*"|'[^']*')''',
+      caseSensitive: false,
+    ).allMatches(html).map((m) {
+      final raw = m.group(1)!;
+      return raw.substring(1, raw.length - 1);
+    });
+    for (final inline in inlineStyles) {
+      inlineCssToStyle(inline, null);
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+String _stripStyleBlocks(String html) => html.replaceAll(
+      RegExp(
+        r'<style[^>]*>(.*?)(?:</style>|$)',
+        caseSensitive: false,
+        dotAll: true,
+      ),
+      '',
+    );
+
+String _stripInlineStyles(String html) => html.replaceAll(
+      RegExp(r'''\sstyle\s*=\s*("[^"]*"|'[^']*')''', caseSensitive: false),
+      '',
+    );
+
+/// Safety net for the post body: returns HTML that is proven safe to hand
+/// to [Html], or null when even the degraded form cannot be proven safe
+/// (the caller then renders plain text instead — see [_SafeHtml]).
+///
+/// The HTML is first checked as-is; if its CSS would throw inside
+/// flutter_html, it is degraded — every `<style>` block and every inline
+/// style is dropped, which only costs cosmetic class styling (text,
+/// tables, images and links all survive, and the PDF Links / ALP cards
+/// above the body are unaffected) — and re-checked. [sanitizeHtmlForRender]
+/// already removes the known crashing at-rules, so the degraded path
+/// should only ever trigger on CSS nobody has seen yet.
+String? preflightHtmlForRender(String html) {
+  try {
+    if (_cssParsesCleanly(html)) return html;
+    final stripped = _stripInlineStyles(_stripStyleBlocks(html));
+    if (_cssParsesCleanly(stripped)) return stripped;
+    return null;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Last-resort plain-text rendering of post HTML: tags stripped, entities
+/// decoded, whitespace collapsed. Used only when even the degraded HTML
+/// cannot be proven safe for [Html].
+String plainTextFromHtml(String html) {
+  var text = html.replaceAll(RegExp(r'<[^>]*>'), ' ');
+  text = text.replaceAllMapped(
+    RegExp(r'&#(\d+);'),
+    (m) {
+      final code = int.tryParse(m.group(1)!);
+      if (code == null || code < 0 || code > 0x10FFFF) return '';
+      return String.fromCharCode(code);
+    },
+  );
+  text = text.replaceAllMapped(
+    RegExp(r'&#x([0-9a-fA-F]+);'),
+    (m) {
+      final code = int.tryParse(m.group(1)!, radix: 16);
+      if (code == null || code < 0 || code > 0x10FFFF) return '';
+      return String.fromCharCode(code);
+    },
+  );
+  const entities = {
+    '&amp;': '&',
+    '&lt;': '<',
+    '&gt;': '>',
+    '&quot;': '"',
+    '&apos;': "'",
+    '&#039;': "'",
+    '&nbsp;': ' ',
+    '&mdash;': '—',
+    '&ndash;': '–',
+    '&rsquo;': '’',
+    '&lsquo;': '‘',
+    '&rdquo;': '”',
+    '&ldquo;': '“',
+  };
+  entities.forEach((k, v) => text = text.replaceAll(k, v));
+  return text.replaceAll(RegExp(r'\s+'), ' ').trim();
+}
+
+/// Body renderer that can never red-screen the reader.
+///
+/// Flutter has no per-widget error boundary: an exception thrown while
+/// [Html] builds (e.g. flutter_html's CSS visitor crashing on a `<style>`
+/// block — Bug 1) is caught by the framework and replaced with the red
+/// error screen. So the CSS flutter_html is about to parse is pre-run
+/// here, in try/catch, BEFORE [Html] is built: [preflightHtmlForRender]
+/// proves the HTML safe (degrading it first if needed), and only if even
+/// the degraded form cannot be proven safe does this render the body as
+/// plain text. Either way the PDF Links / ALP cards above the body keep
+/// working, so the PDF preview stays one tap away on the View button.
+class _SafeHtml extends StatefulWidget {
+  final String data;
+  final OnTap? onLinkTap;
+  final Map<String, Style> style;
+
+  const _SafeHtml({
+    required this.data,
+    required this.onLinkTap,
+    required this.style,
+  });
+
+  @override
+  State<_SafeHtml> createState() => _SafeHtmlState();
+}
+
+class _SafeHtmlState extends State<_SafeHtml> {
+  String? _checkedHtml;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkedHtml = preflightHtmlForRender(widget.data);
+  }
+
+  @override
+  void didUpdateWidget(covariant _SafeHtml oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.data != widget.data) {
+      _checkedHtml = preflightHtmlForRender(widget.data);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final html = _checkedHtml;
+    if (html == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'This post could not be shown formatted — showing plain text instead.',
+            style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            plainTextFromHtml(widget.data),
+            style: const TextStyle(fontSize: 16, height: 1.55),
+          ),
+        ],
+      );
+    }
+    return Html(
+      data: html,
+      onLinkTap: widget.onLinkTap,
+      style: widget.style,
+    );
+  }
 }
 
 /// Post reader — notes, test papers, MCQs, syllabus sab isi mein
@@ -469,7 +784,10 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
           if (postHasQuiz(widget.post)) _quizCard(),
           if (pdfRows.isNotEmpty) _pdfCard(pdfRows),
           if (alpFiles.isNotEmpty) _alpCard(alpFiles),
-          Html(
+          // _SafeHtml pre-flights the CSS flutter_html is about to parse
+          // and degrades to plain text instead of ever red-screening
+          // (Bug 1); see its doc comment.
+          _SafeHtml(
             data: bodyHtml,
             onLinkTap: (url, attributes, _) =>
                 _handleLink(url, attributes['class'] ?? ''),
