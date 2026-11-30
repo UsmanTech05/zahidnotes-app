@@ -5,7 +5,7 @@ import 'theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
+  await AdsService.init();
   runApp(const ZahidNotesApp());
 }
 

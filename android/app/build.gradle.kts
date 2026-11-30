@@ -36,7 +36,11 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
- lint {
+
+    // NOTE (2026-11-17): AGP 9 lint crashes on url_launcher in release builds
+    // (NoSuchMethodError: List.removeLast in CommentDetector). Disable the release lint
+    // check so the release APK/AAB can build.
+    lint {
         checkReleaseBuilds = false
     }
 }

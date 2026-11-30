@@ -41,6 +41,13 @@
         <meta-data
             android:name="io.flutter.embedding.android.EnableImpeller"
             android:value="false" />
+        <!-- AdMob App ID (Google ka OFFICIAL TEST ID — AdsService.appId se
+             match karta hai). ZAROORI: google_mobile_ads SDK process start par
+             auto-initialize hota hai; ye meta-data na ho to app khulte hi
+             crash hoti hai ("Missing application ID"). Kabhi remove na karein. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

@@ -27,6 +27,8 @@ dependencies:
   # PDF / Drive links bahar browser mein kholne ke liye
   url_launcher: ^6.3.2
   # Google AdMob ads (IDs abhi PLACEHOLDER / TEST hain — README dekhein)
+  # NOTE (2026-11-17): 7.0.0 zaroori hai — 6.0.0 Gradle 9 / AGP 9.3.1 ke
+  # saath build fail karta hai ("Could not get unknown property 'all'").
   google_mobile_ads: ^7.0.0
   # Favourites aur offline saved posts ke liye
   shared_preferences: ^2.5.3
@@ -50,5 +52,8 @@ flutter:
   assets:
     - assets/icon/icon.png
 
+# NOTE (2026-11-17): flutter_html 3.0.0, html 0.15.7 ke saath toot jata
+# hai ("Method not found: 'matches'" — styled_element.dart). Is liye html
+# ko 0.15.6 par pin kiya hai; naya version aane par yeh pin hata dein.
 dependency_overrides:
   html: 0.15.6
