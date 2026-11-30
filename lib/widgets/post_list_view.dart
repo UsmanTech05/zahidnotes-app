@@ -13,7 +13,7 @@ class PostListView extends StatefulWidget {
     super.key,
     required this.load,
     required this.onTap,
-    this.emptyMessage = 'Is mein abhi kuch nahi hai.',
+    this.emptyMessage = 'Nothing here yet.',
   });
 
   @override
@@ -45,7 +45,7 @@ class _PostListViewState extends State<PostListView> {
         }
         if (snapshot.hasError) {
           return ErrorView(
-            message: 'Load nahi hua. Internet check karein.',
+            message: 'Could not load. Please check your internet.',
             onRetry: _retry,
           );
         }

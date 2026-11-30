@@ -7,6 +7,7 @@ import '../widgets/banner_ad_widget.dart';
 import '../widgets/post_list_view.dart';
 import 'post_detail_screen.dart';
 import 'online_tests_screen.dart';
+import 'quiz_webview_screen.dart';
 
 /// Subject screen — tabs:
 /// Notes | Test Papers | Online Tests | MCQs | Pairing Scheme |
@@ -39,11 +40,6 @@ class _SubjectScreenState extends State<SubjectScreen> {
     super.dispose();
   }
 
-  bool get _hasChapterTests =>
-      widget.classInfo.level == ClassLevel.firstYear &&
-      (widget.subject.slug.contains('computer') ||
-          widget.subject.slug.contains('biology'));
-
   Future<List<WpPost>> _filteredPosts(SectionType section) async {
     final all = await _api.fetchPosts(
       categoryId: section.categoryIdFor(widget.classInfo),
@@ -56,6 +52,20 @@ class _SubjectScreenState extends State<SubjectScreen> {
   }
 
   void _openPost(WpPost post) {
+    // A post holding a Quiz Maker quiz only works in a WebView
+    // (it needs JavaScript) — never as static HTML.
+    if (postHasQuiz(post)) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => QuizWebViewScreen(
+            url: post.link,
+            title: post.title,
+          ),
+        ),
+      );
+      return;
+    }
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => PostDetailScreen(post: post)),
@@ -96,13 +106,13 @@ class _SubjectScreenState extends State<SubjectScreen> {
                       categoryId: widget.subject.id,
                     ),
                     onTap: _openPost,
-                    emptyMessage: 'Is subject ke notes abhi nahi hain.',
+                    emptyMessage: 'No notes found for this subject yet.',
                   ),
                   // Test Papers
                   PostListView(
                     load: () => _filteredPosts(SectionType.testPapers),
                     onTap: _openPost,
-                    emptyMessage: 'Test papers nahi mile.',
+                    emptyMessage: 'No test papers found.',
                   ),
                   // Online Tests
                   _onlineTestsTab(),
@@ -110,19 +120,19 @@ class _SubjectScreenState extends State<SubjectScreen> {
                   PostListView(
                     load: () => _filteredPosts(SectionType.mcqs),
                     onTap: _openPost,
-                    emptyMessage: 'MCQs nahi mile.',
+                    emptyMessage: 'No MCQs found.',
                   ),
                   // Pairing Scheme
                   PostListView(
                     load: () => _filteredPosts(SectionType.pairingScheme),
                     onTap: _openPost,
-                    emptyMessage: 'Pairing scheme nahi mili.',
+                    emptyMessage: 'No pairing scheme found.',
                   ),
                   // Guess Papers
                   PostListView(
                     load: () => _filteredPosts(SectionType.guessPapers),
                     onTap: _openPost,
-                    emptyMessage: 'Guess papers nahi mile.',
+                    emptyMessage: 'No guess papers found.',
                   ),
                   // Syllabus
                   _syllabusTab(),
@@ -139,71 +149,61 @@ class _SubjectScreenState extends State<SubjectScreen> {
   Widget _onlineTestsTab() {
     return Column(
       children: [
-        if (_hasChapterTests)
-          FutureBuilder<List<WpPost>>(
-            future: _filteredPosts(SectionType.onlineTests),
-            builder: (context, snapshot) {
-              final posts = snapshot.data;
-              if (posts == null || posts.isEmpty) {
-                return const SizedBox.shrink();
-              }
-              // Pehli post hi subject ki test post hai
-              // (maslan "1st Year Computer Online Tests").
-              final subjectPost = posts.first;
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                child: InkWell(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ChapterListScreen(
-                          classInfo: widget.classInfo,
-                          subjectPost: subjectPost,
-                          parentCategoryId: widget.subject.slug
-                                  .contains('computer')
-                              ? firstYearComputerOnlineTestParent
-                              : firstYearBiologyOnlineTestParent,
+        FutureBuilder<List<WpPost>>(
+          future: _filteredPosts(SectionType.onlineTests),
+          builder: (context, snapshot) {
+            final posts = snapshot.data;
+            if (posts == null || posts.isEmpty) {
+              return const SizedBox.shrink();
+            }
+            // The first post is this subject's online-test main post
+            // (e.g. "9th Class Physics Online Tests"). Its chapter
+            // list is resolved live for every subject — no hardcoding.
+            final subjectPost = posts.first;
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+              child: InkWell(
+                onTap: () => openSubjectTests(
+                  context,
+                  widget.classInfo,
+                  subjectPost,
+                ),
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 14,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: AppColors.primaryGradient,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.quiz_outlined, color: Colors.white),
+                      SizedBox(width: 8),
+                      Text(
+                        'View Chapter-wise Tests',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
                         ),
                       ),
-                    );
-                  },
-                  borderRadius: BorderRadius.circular(8),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: AppColors.primaryGradient,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.quiz_outlined, color: Colors.white),
-                        SizedBox(width: 8),
-                        Text(
-                          'Chapter-wise Tests dekhein',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ],
-                    ),
+                    ],
                   ),
                 ),
-              );
-            },
-          ),
+              ),
+            );
+          },
+        ),
         Expanded(
           child: PostListView(
             load: () => _filteredPosts(SectionType.onlineTests),
             onTap: _openPost,
-            emptyMessage: 'Online tests nahi mile.',
+            emptyMessage: 'No online tests found.',
           ),
         ),
       ],
@@ -220,7 +220,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
         final post = snapshot.data;
         if (post == null) {
           return const Center(
-            child: Text('Syllabus nahi mila.'),
+            child: Text('Syllabus not found.'),
           );
         }
         return PostDetailScreen(post: post, embedded: true);

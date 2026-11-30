@@ -24,19 +24,19 @@ class SettingsScreen extends StatelessWidget {
             leading: const Icon(Icons.info_outline),
             title: const Text('About ZahidNotes'),
             subtitle: const Text(
-              '9th, 10th, 1st Year aur 2nd Year ke notes, tests, MCQs aur syllabus.',
+              'Notes, tests, MCQs and syllabus for 9th, 10th, 1st Year and 2nd Year.',
             ),
             onTap: () {
               showAboutDialog(
                 context: context,
                 applicationName: 'ZahidNotes',
-                applicationVersion: '1.0.0',
+                applicationVersion: '1.0.1',
                 applicationLegalese:
-                    'Data: zahidnotes.com (WordPress REST API se live).',
+                    'Data: live from zahidnotes.com (WordPress REST API).',
                 children: const [
                   SizedBox(height: 12),
                   Text(
-                    'Is app ka saara data website se live aata hai. Website par update karte hi app mein bhi update ho jata hai.',
+                    'All data in this app comes live from the website. When the website is updated, the app updates too.',
                   ),
                 ],
               );
@@ -44,7 +44,7 @@ class SettingsScreen extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.language),
-            title: const Text('Website dekhein'),
+            title: const Text('Visit Website'),
             subtitle: const Text('zahidnotes.com'),
             onTap: () => _openUrl(AppLinks.website),
           ),
@@ -55,20 +55,20 @@ class SettingsScreen extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.star_outline),
-            title: const Text('Play Store par rate karein'),
+            title: const Text('Rate on Play Store'),
             onTap: () => _openUrl(AppLinks.playStoreUrl),
           ),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.delete_outline),
-            title: const Text('Favourites saaf karein'),
+            title: const Text('Clear Favourites'),
             onTap: () async {
               final confirm = await showDialog<bool>(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  title: const Text('Favourites saaf karein?'),
+                  title: const Text('Clear Favourites?'),
                   content: const Text(
-                    'Saari favourite posts delete ho jayengi.',
+                    'All favourite posts will be deleted.',
                   ),
                   actions: [
                     TextButton(
@@ -77,7 +77,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('Saaf karein'),
+                      child: const Text('Clear'),
                     ),
                   ],
                 ),
@@ -90,7 +90,7 @@ class SettingsScreen extends StatelessWidget {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Favourites saaf kar diye.'),
+                      content: Text('Favourites cleared.'),
                     ),
                   );
                 }
@@ -100,7 +100,7 @@ class SettingsScreen extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.all(16),
             child: Text(
-              'ZahidNotes v1.0.0 • com.zahidnotes.app',
+              'ZahidNotes v1.0.1 • com.zahidnotes.app',
               style: TextStyle(color: Colors.grey, fontSize: 12),
             ),
           ),

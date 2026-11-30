@@ -42,7 +42,7 @@ class SectionScreen extends StatelessWidget {
                 );
               },
               emptyMessage:
-                  '${classInfo.name} ke ${section.title} abhi nahi hain.',
+                  'No ${section.title} found for ${classInfo.name} yet.',
             ),
           ),
           const BannerAdWidget(),

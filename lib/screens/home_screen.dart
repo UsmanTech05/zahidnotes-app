@@ -9,10 +9,11 @@ import 'class_picker_screen.dart';
 import 'search_screen.dart';
 import 'syllabus_screen.dart';
 
-/// Home screen — classes, sections aur Smart Syllabus.
+/// Home screen — classes, sections and Smart Syllabus.
 ///
-/// Design: website ki color scheme (red gradient buttons, har class
-/// ka apna gradient), header mein hamburger menu (☰).
+/// Professional, premium learning-app layout: Z-logo header, search,
+/// class cards, section grid and the Smart Syllabus banner. All
+/// text is English; all data is live from zahidnotes.com.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -26,11 +27,51 @@ class HomeScreen extends StatelessWidget {
             gradient: AppColors.primaryGradient,
           ),
         ),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.school, size: 26),
-            SizedBox(width: 8),
-            Text('ZahidNotes'),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Container(
+                color: Colors.white,
+                padding: const EdgeInsets.all(2),
+                child: Image.asset(
+                  'assets/icon/icon.png',
+                  width: 30,
+                  height: 30,
+                  errorBuilder: (_, _, _) => const Icon(
+                    Icons.school,
+                    size: 26,
+                    color: AppColors.primaryRed,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'ZahidNotes',
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      height: 1.1,
+                    ),
+                  ),
+                  Text(
+                    'Punjab Board • Notes & Tests',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Colors.white70,
+                      height: 1.2,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
         actions: [
@@ -50,7 +91,7 @@ class HomeScreen extends StatelessWidget {
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -64,7 +105,7 @@ class HomeScreen extends StatelessWidget {
                         ),
                       );
                     },
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -72,38 +113,49 @@ class HomeScreen extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: AppColors.divider),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.black12,
+                            blurRadius: 8,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
                       ),
                       child: const Row(
                         children: [
                           Icon(Icons.search, color: AppColors.textMuted),
                           SizedBox(width: 10),
-                          Text(
-                            'Search notes, tests, MCQs...',
-                            style: TextStyle(color: AppColors.textMuted),
+                          Expanded(
+                            child: Text(
+                              'Search notes, tests, MCQs...',
+                              style: TextStyle(color: AppColors.textMuted),
+                            ),
+                          ),
+                          Icon(
+                            Icons.tune,
+                            color: AppColors.textMuted,
+                            size: 18,
                           ),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'Select Your Class',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  const SizedBox(height: 24),
+                  const SectionHeader(
+                    title: 'Select Your Class',
+                    trailing: '4 Classes',
                   ),
                   const SizedBox(height: 12),
-                  // Class cards — 2x2 grid
+                  // Class cards — 2x2 grid, tall cells so titles fit.
                   GridView.count(
                     crossAxisCount: 2,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
-                    childAspectRatio: 1.55,
+                    childAspectRatio: 1.28,
                     children: [
                       for (final c in classes)
                         ClassCard(
@@ -122,20 +174,15 @@ class HomeScreen extends StatelessWidget {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 28),
+                  const SectionHeader(title: 'Browse by Section'),
+                  const SizedBox(height: 6),
                   const Text(
-                    'All Sections',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Pehle section chunein, phir class — har section mein website ka live data milega.',
+                    'Choose a section, then your class — live data from zahidnotes.com.',
                     style: TextStyle(
                       color: AppColors.textMuted,
                       fontSize: 13,
+                      height: 1.4,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -145,14 +192,14 @@ class HomeScreen extends StatelessWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
-                    childAspectRatio: 1.7,
+                    childAspectRatio: 1.08,
                     children: [
                       for (final s in SectionType.values)
                         SectionTile(
                           title: s.title,
                           subtitle: _sectionSubtitle(s),
                           icon: s.icon,
-                          color: AppColors.primaryRed,
+                          color: _sectionColor(s),
                           onTap: () {
                             if (s == SectionType.syllabus) {
                               Navigator.push(
@@ -174,8 +221,8 @@ class HomeScreen extends StatelessWidget {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 20),
-                  // Smart Syllabus banner
+                  const SizedBox(height: 24),
+                  // Smart Syllabus banner (kept as-is)
                   InkWell(
                     onTap: () {
                       Navigator.push(
@@ -194,8 +241,8 @@ class HomeScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: const [
                           BoxShadow(
-                            color: Colors.black26,
-                            blurRadius: 6,
+                            color: Colors.black12,
+                            blurRadius: 8,
                             offset: Offset(0, 3),
                           ),
                         ],
@@ -222,7 +269,7 @@ class HomeScreen extends StatelessWidget {
                                 ),
                                 SizedBox(height: 2),
                                 Text(
-                                  'Saare classes ka syllabus — View / Download PDF',
+                                  'View / Download PDFs for all classes',
                                   style: TextStyle(
                                     color: Colors.white70,
                                     fontSize: 13,
@@ -239,15 +286,17 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
                   const Text(
-                    'App ka data zahidnotes.com se live aata hai — website par naya notes ya test add hote hi app mein bhi aa jata hai.',
+                    'All content comes live from zahidnotes.com — new notes or tests on the website appear here automatically.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.textMuted,
                       fontSize: 12.5,
+                      height: 1.5,
                     ),
                   ),
+                  const SizedBox(height: 8),
                 ],
               ),
             ),
@@ -289,6 +338,27 @@ class HomeScreen extends StatelessWidget {
         return 'Punjab Board books';
       case SectionType.syllabus:
         return 'ALP Smart Syllabus';
+    }
+  }
+
+  Color _sectionColor(SectionType s) {
+    switch (s) {
+      case SectionType.notes:
+        return AppColors.primaryRed;
+      case SectionType.onlineTests:
+        return const Color(0xFF6D28D9);
+      case SectionType.testPapers:
+        return const Color(0xFF1D4ED8);
+      case SectionType.mcqs:
+        return const Color(0xFF0F766E);
+      case SectionType.pairingScheme:
+        return const Color(0xFFB45309);
+      case SectionType.guessPapers:
+        return const Color(0xFFBE185D);
+      case SectionType.textBooks:
+        return const Color(0xFF334155);
+      case SectionType.syllabus:
+        return AppColors.primaryRed;
     }
   }
 }

@@ -73,7 +73,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(24),
                       child: Text(
-                        '${_selected.name} ka Smart Syllabus abhi nahi mila. Internet check karein.',
+                        '${_selected.name} Smart Syllabus not found. Please check your internet.',
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: AppColors.textMuted),
                       ),

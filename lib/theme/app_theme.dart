@@ -34,6 +34,12 @@ class AppColors {
   static const Color textDark = Color(0xFF1A1A1A);
   static const Color textMuted = Color(0xFF6B7280);
   static const Color divider = Color(0xFFE5E7EB);
+
+  /// Soft red tint for icon chips and highlights.
+  static const Color primarySoft = Color(0xFFFDECEC);
+
+  /// Soft shadow used by cards (light, single-direction).
+  static const Color cardShadow = Color(0x14000000);
 }
 
 class AppTheme {
@@ -70,7 +76,8 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         color: AppColors.card,
-        elevation: 2,
+        elevation: 1,
+        shadowColor: AppColors.cardShadow,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),

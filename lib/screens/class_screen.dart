@@ -58,7 +58,7 @@ class _ClassScreenState extends State<ClassScreen> {
                 }
                 if (snapshot.hasError) {
                   return ErrorView(
-                    message: 'Subjects load nahi hui. Internet check karein.',
+                    message: 'Subjects could not load. Please check your internet.',
                     onRetry: () {
                       setState(() {
                         _future =
@@ -70,7 +70,7 @@ class _ClassScreenState extends State<ClassScreen> {
                 final groups = snapshot.data ?? {};
                 if (groups.isEmpty) {
                   return const EmptyView(
-                    message: 'Is class ke subjects nahi mile.',
+                    message: 'No subjects found for this class.'
                   );
                 }
                 final total =
@@ -79,7 +79,7 @@ class _ClassScreenState extends State<ClassScreen> {
                   padding: const EdgeInsets.all(16),
                   children: [
                     Text(
-                      '$total Subjects — apna subject chunein',
+                      '$total Subjects — Choose Your Subject',
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,

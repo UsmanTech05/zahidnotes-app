@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-/// Quiz Maker quiz — WebView mein khulta hai.
+/// Quiz Maker quiz — opens in a WebView.
 ///
-/// Quiz website ka web quiz hai (shortcode se banta hai), is liye
-/// is ko native rebuild nahi kiya — poora quiz website se hi
-/// load hota hai, result bhi wahin milta hai.
+/// The quiz is a website web quiz (built from a shortcode), so it is
+/// not rebuilt natively — the full quiz loads from the website, and
+/// the result is shown there too.
 ///
-/// NOTE: Ads yahan kabhi nahi dikhaye jate — quiz ke buttons
-/// hamesha saaf rehte hain.
+/// NOTE: Ads are never shown here — quiz buttons always stay clear.
 class QuizWebViewScreen extends StatefulWidget {
   final String url;
   final String title;
@@ -26,6 +25,7 @@ class QuizWebViewScreen extends StatefulWidget {
 class _QuizWebViewScreenState extends State<QuizWebViewScreen> {
   late final WebViewController _controller;
   int _progress = 0;
+  bool _loadFailed = false;
 
   @override
   void initState() {
@@ -36,6 +36,12 @@ class _QuizWebViewScreenState extends State<QuizWebViewScreen> {
         NavigationDelegate(
           onProgress: (progress) {
             if (mounted) setState(() => _progress = progress);
+          },
+          onPageStarted: (_) {
+            if (mounted) setState(() => _loadFailed = false);
+          },
+          onWebResourceError: (_) {
+            if (mounted) setState(() => _loadFailed = true);
           },
         ),
       )
@@ -50,8 +56,11 @@ class _QuizWebViewScreenState extends State<QuizWebViewScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Dobara load karein',
-            onPressed: () => _controller.reload(),
+            tooltip: 'Reload',
+            onPressed: () {
+              setState(() => _loadFailed = false);
+              _controller.reload();
+            },
           ),
         ],
         bottom: PreferredSize(
@@ -67,7 +76,38 @@ class _QuizWebViewScreenState extends State<QuizWebViewScreen> {
               : const SizedBox.shrink(),
         ),
       ),
-      body: WebViewWidget(controller: _controller),
+      body: _loadFailed
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.cloud_off_outlined,
+                      size: 56,
+                      color: Colors.grey,
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'The quiz could not load. Please check your internet and try again.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        setState(() => _loadFailed = false);
+                        _controller.reload();
+                      },
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Try Again'),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : WebViewWidget(controller: _controller),
     );
   }
 }

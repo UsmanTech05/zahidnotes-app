@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import '../services/app_config.dart';
 import '../services/ads_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import 'section_screen.dart';
 import 'online_tests_screen.dart';
 
-/// Section kholne se pehle class select karein (dropdown jaisa flow).
+/// Pick a class first, then the section opens for that class.
 ///
-/// Home screen ya drawer se section tap karne par yahan aate hain.
+/// Reached from the Home screen or the drawer when a section is tapped.
 class ClassPickerScreen extends StatelessWidget {
   final SectionType section;
 
@@ -22,12 +23,13 @@ class ClassPickerScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              '${section.title} — apni class select karein',
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+            SectionHeader(
+              title: '${section.title} — Choose Your Class',
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Select a class to continue.',
+              style: TextStyle(color: AppColors.textMuted, fontSize: 13),
             ),
             const SizedBox(height: 16),
             Expanded(
@@ -35,7 +37,7 @@ class ClassPickerScreen extends StatelessWidget {
                 crossAxisCount: 2,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
-                childAspectRatio: 1.55,
+                childAspectRatio: 1.28,
                 children: [
                   for (final c in classes)
                     ClassCard(

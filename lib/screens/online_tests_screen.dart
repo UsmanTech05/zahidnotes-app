@@ -11,13 +11,15 @@ import 'quiz_webview_screen.dart';
 
 /// Online Tests flow: Class → Subject → Chapter → Topic → Quiz.
 ///
-/// * Subject list class ki Online Test category se aati hai.
-/// * 1st Year Computer (9 chapters, 50 topics) aur 1st Year Biology
-///   (12 chapters, 71 topics) ke chapter/topic posts website par
-///   banaye gaye hain — un ke liye chapter list khulti hai.
-/// * Baaki subjects ke liye subject wali test post dikhayi jati hai.
-/// * Quiz (topic post) WebView mein khulta hai — Quiz Maker ka web
-///   quiz hai, is liye native rebuild nahi kiya.
+/// Works for EVERY subject, not just a hardcoded few: the subject's
+/// chapter-list category is resolved live from its main post (see
+/// [ApiService.fetchChapterCategoryIdForSubject]). A subject with no
+/// chapter tests yet falls back to its main post.
+///
+/// The quiz itself is a Quiz Maker web quiz — it only runs with
+/// JavaScript, so a topic always opens in a WebView
+/// ([QuizWebViewScreen]). Rendering a topic post as static HTML can
+/// never start the test; that was why online tests "didn't work".
 class OnlineTestsScreen extends StatelessWidget {
   final ClassInfo classInfo;
 
@@ -35,8 +37,9 @@ class OnlineTestsScreen extends StatelessWidget {
               load: () => api.fetchPosts(
                 categoryId: classInfo.onlineTestCategoryId,
               ),
-              onTap: (post) => _openSubject(context, post),
-              emptyMessage: 'Online tests nahi mile.',
+              onTap: (post) =>
+                  openSubjectTests(context, classInfo, post),
+              emptyMessage: 'No online tests found for this class yet.',
             ),
           ),
           const BannerAdWidget(),
@@ -44,42 +47,54 @@ class OnlineTestsScreen extends StatelessWidget {
       ),
     );
   }
+}
 
-  void _openSubject(BuildContext context, WpPost post) {
-    final slug = post.slug.toLowerCase();
-    final isFirstYear = classInfo.level == ClassLevel.firstYear;
-    if (isFirstYear && slug.contains('computer')) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => ChapterListScreen(
-            classInfo: classInfo,
-            subjectPost: post,
-            parentCategoryId: firstYearComputerOnlineTestParent,
-          ),
+/// Open a subject's tests: resolve its chapter list and show the
+/// chapter screen; if the subject has no chapter tests, show its
+/// main post instead. Shared by the Online Tests screen and the
+/// subject screen's Online Tests tab.
+Future<void> openSubjectTests(
+  BuildContext context,
+  ClassInfo classInfo,
+  WpPost subjectPost,
+) async {
+  final api = ApiService();
+  int? chapterCategoryId;
+  try {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+    chapterCategoryId =
+        await api.fetchChapterCategoryIdForSubject(subjectPost);
+  } catch (_) {
+    chapterCategoryId = null;
+  } finally {
+    if (context.mounted) Navigator.of(context).pop();
+    api.dispose();
+  }
+  if (!context.mounted) return;
+  if (chapterCategoryId != null) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ChapterListScreen(
+          classInfo: classInfo,
+          subjectPost: subjectPost,
+          parentCategoryId: chapterCategoryId!,
         ),
-      );
-    } else if (isFirstYear && slug.contains('biology')) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => ChapterListScreen(
-            classInfo: classInfo,
-            subjectPost: post,
-            parentCategoryId: firstYearBiologyOnlineTestParent,
-          ),
-        ),
-      );
-    } else {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => PostDetailScreen(post: post)),
-      );
-    }
+      ),
+    );
+  } else {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => PostDetailScreen(post: subjectPost)),
+    );
   }
 }
 
-/// Chapter list — kisi subject ke saare chapters.
+/// Chapter list — all chapters of a subject.
 class ChapterListScreen extends StatefulWidget {
   final ClassInfo classInfo;
   final WpPost subjectPost;
@@ -134,13 +149,22 @@ class _ChapterListScreenState extends State<ChapterListScreen> {
                 }
                 if (snapshot.hasError) {
                   return Center(
-                    child: Text('Chapters load nahi hui: ${snapshot.error}'),
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        'Chapters could not load. Please check your internet and try again.',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ),
                   );
                 }
                 final chapters = snapshot.data ?? [];
                 if (chapters.isEmpty) {
                   return const Center(
-                    child: Text('Chapters nahi mile.'),
+                    child: Text('No chapters found for this subject.'),
                   );
                 }
                 chapters.sort(
@@ -196,7 +220,7 @@ class _ChapterListScreenState extends State<ChapterListScreen> {
   }
 }
 
-/// Topic list — kisi chapter ke saare topics (har topic aik quiz).
+/// Topic list — all topics of a chapter (each topic is one quiz).
 class TopicListScreen extends StatelessWidget {
   final WpCategory chapter;
   final WpPost? chapterPost;
@@ -230,13 +254,21 @@ class TopicListScreen extends StatelessWidget {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (snapshot.hasError) {
-                  return Center(
-                    child: Text('Topics load nahi hui: ${snapshot.error}'),
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text(
+                        'Topics could not load. Please check your internet and try again.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                   );
                 }
                 final topics = snapshot.data ?? [];
                 if (topics.isEmpty) {
-                  return const Center(child: Text('Topics nahi mile.'));
+                  return const Center(
+                    child: Text('No topics found for this chapter.'),
+                  );
                 }
                 return ListView.builder(
                   padding: const EdgeInsets.all(12),

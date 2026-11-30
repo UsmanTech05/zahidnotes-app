@@ -39,7 +39,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
           if (posts.isEmpty) {
             return const EmptyView(
               message:
-                  'Abhi kuch offline save nahi hai.\nKisi post par "Offline Save karein" dabayein.',
+                  'Nothing saved offline yet.\nTap "Save Offline" on any post.',
               icon: Icons.download_outlined,
             );
           }

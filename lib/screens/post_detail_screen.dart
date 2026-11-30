@@ -5,6 +5,7 @@ import '../models/wp_models.dart';
 import '../services/api_service.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
+import 'quiz_webview_screen.dart';
 
 /// Post reader — notes, test papers, MCQs, syllabus sab isi mein
 /// khulte hain. HTML content app ke andar render hota hai.
@@ -89,12 +90,26 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
         final slug = segments.last;
         _api.fetchPostBySlug(slug).then((post) {
           if (post != null && mounted) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => PostDetailScreen(post: post),
-              ),
-            );
+            // A post holding a Quiz Maker quiz only works in a WebView
+            // (it needs JavaScript) — never as static HTML.
+            if (postHasQuiz(post)) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => QuizWebViewScreen(
+                    url: post.link,
+                    title: post.title,
+                  ),
+                ),
+              );
+            } else {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => PostDetailScreen(post: post),
+                ),
+              );
+            }
           } else {
             _openExternal(url);
           }
@@ -112,7 +127,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            nowFav ? 'Favourites mein save ho gaya.' : 'Favourites se hata diya.',
+            nowFav ? 'Saved to Favourites.' : 'Removed from Favourites.',
           ),
         ),
       );
@@ -127,8 +142,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
         SnackBar(
           content: Text(
             nowSaved
-                ? 'Offline save ho gaya — Downloads mein milega.'
-                : 'Offline save hata diya.',
+                ? 'Saved offline — find it in Downloads.'
+                : 'Removed from offline downloads.',
           ),
         ),
       );
@@ -151,7 +166,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
           ),
           IconButton(
             icon: const Icon(Icons.open_in_browser),
-            tooltip: 'Browser mein kholein',
+            tooltip: 'Open in Browser',
             onPressed: () => _openExternal(widget.post.link),
           ),
         ],
@@ -206,6 +221,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
             ],
           ),
           const SizedBox(height: 14),
+          if (postHasQuiz(widget.post)) _quizCard(),
           if (pdfLinks.isNotEmpty) _pdfCard(pdfLinks),
           Html(
             data: widget.post.content,
@@ -246,7 +262,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                         : Icons.download_outlined,
                   ),
                   label: Text(
-                    _isOffline ? 'Offline Saved' : 'Offline Save karein',
+                    _isOffline ? 'Saved Offline' : 'Save Offline',
                   ),
                 ),
               ),
@@ -255,12 +271,86 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 child: OutlinedButton.icon(
                   onPressed: () => _openExternal(widget.post.link),
                   icon: const Icon(Icons.open_in_browser),
-                  label: const Text('Website par dekhein'),
+                  label: const Text('View on Website'),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+
+  /// Prominent entry point for a topic that holds a real quiz.
+  Widget _quizCard() {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: AppColors.primaryGradient,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black26,
+            blurRadius: 6,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.quiz_outlined, color: Colors.white),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Online Test — Ready',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'This topic has an interactive quiz. Tap below to start it.',
+            style: TextStyle(color: Colors.white70, fontSize: 13.5),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => QuizWebViewScreen(
+                      url: widget.post.link,
+                      title: widget.post.title,
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.play_circle_outline),
+              label: const Text('Start Online Test'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.primaryRed,
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                textStyle: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );

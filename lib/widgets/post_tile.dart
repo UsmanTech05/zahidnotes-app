@@ -153,7 +153,7 @@ class ErrorView extends StatelessWidget {
             ElevatedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Dobara koshish karein'),
+              label: const Text('Try Again'),
             ),
           ],
         ),

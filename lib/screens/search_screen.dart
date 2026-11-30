@@ -52,7 +52,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     textInputAction: TextInputAction.search,
                     onSubmitted: (_) => _search(),
                     decoration: InputDecoration(
-                      hintText: 'Misal: Physics notes, Biology test...',
+                      hintText: 'E.g. Physics notes, Biology test...',
                       prefixIcon: const Icon(Icons.search),
                       filled: true,
                       fillColor: Colors.white,
@@ -77,7 +77,7 @@ class _SearchScreenState extends State<SearchScreen> {
             child: !_searched
                 ? const Center(
                     child: Text(
-                      'Kuch likh kar search karein.',
+                      'Type something to search.',
                       style: TextStyle(color: AppColors.textMuted),
                     ),
                   )
@@ -91,7 +91,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       if (snapshot.hasError) {
                         return Center(
                           child: Text(
-                            'Search nahi hui. Internet check karein.',
+                            'Search failed. Please check your internet.',
                             style: const TextStyle(
                               color: AppColors.textMuted,
                             ),
@@ -101,7 +101,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       final posts = snapshot.data ?? [];
                       if (posts.isEmpty) {
                         return const EmptyView(
-                          message: 'Kuch nahi mila. Doosra lafz try karein.',
+                          message: 'Nothing found. Try a different word.',
                         );
                       }
                       return ListView.builder(

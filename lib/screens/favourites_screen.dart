@@ -35,7 +35,7 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
           if (posts.isEmpty) {
             return const EmptyView(
               message:
-                  'Abhi koi favourite nahi hai.\nKisi post par ❤️ dabayein.',
+                  'No favourites yet.\nTap the ❤️ on any post.',
               icon: Icons.favorite_border,
             );
           }

@@ -31,7 +31,7 @@ class ApiService {
     ).replace(queryParameters: params);
     final res = await _client.get(uri).timeout(timeout);
     if (res.statusCode != 200) {
-      throw Exception('Categories load nahi hui (HTTP ${res.statusCode})');
+      throw Exception('Could not load categories (HTTP ${res.statusCode})');
     }
     final list = jsonDecode(res.body) as List<dynamic>;
     return list
@@ -80,7 +80,7 @@ class ApiService {
     );
     final res = await _client.get(uri).timeout(timeout);
     if (res.statusCode != 200) {
-      throw Exception('Posts load nahi hui (HTTP ${res.statusCode})');
+      throw Exception('Could not load posts (HTTP ${res.statusCode})');
     }
     final list = jsonDecode(res.body) as List<dynamic>;
     return list.map((e) => WpPost.fromJson(e as Map<String, dynamic>)).toList();
@@ -108,7 +108,7 @@ class ApiService {
     );
     final res = await _client.get(uri).timeout(timeout);
     if (res.statusCode != 200) {
-      throw Exception('Search nahi hui (HTTP ${res.statusCode})');
+      throw Exception('Search failed (HTTP ${res.statusCode})');
     }
     final list = jsonDecode(res.body) as List<dynamic>;
     return list.map((e) => WpPost.fromJson(e as Map<String, dynamic>)).toList();
@@ -117,6 +117,52 @@ class ApiService {
   /// Smart Syllabus post — slug se.
   Future<WpPost?> fetchSyllabusPost(ClassInfo classInfo) {
     return fetchPostBySlug(classInfo.syllabusSlug);
+  }
+
+  /// A subject's chapter-list category (e.g. "9th Year Physics Online
+  /// Test", id 5182).
+  ///
+  /// Chapter posts do NOT live under the subject category — they live in
+  /// a flat top-level category (parent = 0), so the category cannot be
+  /// found by walking down from the subject. Instead we resolve it
+  /// through the subject main post itself: the main post links to its
+  /// chapter posts, and the first chapter post's category IS the
+  /// chapter-list category. Verified live for 9th Physics (5182),
+  /// 9th Chemistry (5183), 10th Biology (5269), 2nd Year Physics
+  /// (4907), 1st Year Computer (4552) and 1st Year Biology (4562).
+  ///
+  /// Returns null when the subject has no chapter tests built yet
+  /// (e.g. 9th Urdu) — callers then fall back to the main post.
+  Future<int?> fetchChapterCategoryIdForSubject(WpPost subjectPost) async {
+    const excluded = [
+      'notes',
+      'mcqs',
+      'guess',
+      'pairing',
+      'test-paper',
+      'text-book',
+      'textbook',
+      'syllabus',
+    ];
+    final slugs = RegExp(
+      r'href="https://zahidnotes\.com/([^"/]+)/?"',
+    )
+        .allMatches(subjectPost.content)
+        .map((m) => m.group(1)!)
+        .where(
+          (slug) =>
+              slug.endsWith('-online-test') &&
+              slug != subjectPost.slug &&
+              !excluded.any(slug.contains),
+        )
+        .toList();
+    for (final slug in slugs) {
+      final chapterPost = await fetchPostBySlug(slug);
+      if (chapterPost != null && chapterPost.categories.isNotEmpty) {
+        return chapterPost.categories.first;
+      }
+    }
+    return null;
   }
 
   /// Chapter-wise online tests (sirf 1st Year Computer aur Biology):
@@ -137,6 +183,12 @@ class ApiService {
 
   void dispose() => _client.close();
 }
+
+/// True when a post's content holds a Quiz Maker quiz (rendered by
+/// JavaScript on the website). Such a post must be opened in a WebView —
+/// static HTML rendering cannot run the quiz, so the test would never
+/// start.
+bool postHasQuiz(WpPost post) => post.content.contains('ays_quiz');
 
 /// Title mein subject ka naam dhoondna — Test Papers / MCQs waghera
 /// class-level lists hain, is liye subject ke hisaab se filter karte hain.

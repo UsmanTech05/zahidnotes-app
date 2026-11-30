@@ -179,15 +179,6 @@ extension SectionTypeInfo on SectionType {
   }
 }
 
-/// 1st Year ke chapter-wise online tests — in ke chapter/topic posts
-/// website par banaye gaye hain (Computer: 9 chapters / 50 topics,
-/// Biology: 12 chapters / 71 topics).
-///
-/// Ye parent category IDs sirf in do subjects ke liye hain. Baaki
-/// subjects ke liye subject wali test post dikhayi jati hai.
-const int firstYearComputerOnlineTestParent = 4552;
-const int firstYearBiologyOnlineTestParent = 4562;
-
 /// App ke links — Privacy Policy ka URL user ko apni website ke mutabiq
 /// update karna hai (README dekhein).
 class AppLinks {
