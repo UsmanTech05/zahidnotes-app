@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models/wp_models.dart';
 import '../services/api_service.dart';
 import '../services/drive_download_service.dart';
+import '../services/pdf_links_service.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import 'quiz_webview_screen.dart';
@@ -132,18 +133,12 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     super.dispose();
   }
 
-  /// Content mein se PDF / Drive links nikaalo — View/Download
-  /// card ke liye. (Raw hrefs — `&#038;` / `&amp;` entities sameet;
-  /// DriveLinks inhein decode karke file id nikaalta hai.)
-  List<String> _pdfLinks() {
-    final matches = RegExp(
-      r'href="([^"]+)"',
-    ).allMatches(widget.post.content).map((m) => m.group(1)!).where((url) {
-      final u = url.toLowerCase();
-      return u.contains('drive.google.com') || u.endsWith('.pdf');
-    }).toList();
-    return matches.toSet().toList();
-  }
+  /// Labeled PDF / Drive rows for the native card — see
+  /// [extractPdfRows] (lib/services/pdf_links_service.dart). The old
+  /// bare-href regex is gone: it had no labels, split one subject's
+  /// View + Download into two rows and capped at 5.
+  List<PdfLinkRow> _pdfRows() =>
+      extractPdfRows(widget.post.content, fallbackLabel: widget.post.title);
 
   /// ALP subject posts carry Download-only cards as plain HTML buttons:
   /// `<button ... data-file-id="...">Download</button>`, label in the
@@ -410,8 +405,17 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   }
 
   Widget _content(BuildContext context) {
-    final pdfLinks = _pdfLinks();
+    final pdfRows = _pdfRows();
     final alpFiles = _alpFiles();
+    // The native card already shows the syllabus download rows, so the
+    // site's own copy of that section is hidden from the body below
+    // it — otherwise every subject would appear twice. Only the
+    // syllabus section is ever removed (see stripSyllabusDownloadSection);
+    // MCQ / Test Papers / Pairing bodies keep their own cards as-is.
+    var bodyHtml = sanitizeHtmlForRender(widget.post.content);
+    if (pdfRows.any((row) => row.source == 'syllabus')) {
+      bodyHtml = stripSyllabusDownloadSection(bodyHtml);
+    }
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -463,10 +467,10 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
           ),
           const SizedBox(height: 14),
           if (postHasQuiz(widget.post)) _quizCard(),
-          if (pdfLinks.isNotEmpty) _pdfCard(pdfLinks),
+          if (pdfRows.isNotEmpty) _pdfCard(pdfRows),
           if (alpFiles.isNotEmpty) _alpCard(alpFiles),
           Html(
-            data: sanitizeHtmlForRender(widget.post.content),
+            data: bodyHtml,
             onLinkTap: (url, attributes, _) =>
                 _handleLink(url, attributes['class'] ?? ''),
             style: {
@@ -599,7 +603,12 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     );
   }
 
-  Widget _pdfCard(List<String> links) {
+  /// Native PDF Links card — one labeled row per file ("Subject Name"
+  /// above its View / Download buttons, like the ALP card and the
+  /// website's own rows). Never a bare unlabeled row, and no row cap:
+  /// a syllabus post shows all 8–10 subjects. Placeholder rows
+  /// (Coming Soon / `href="#"`) render labeled with disabled buttons.
+  Widget _pdfCard(List<PdfLinkRow> rows) {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 14),
@@ -626,32 +635,76 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
             ],
           ),
           const SizedBox(height: 10),
-          for (final (index, link) in links.take(5).indexed)
+          for (final row in rows)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: () => _viewDriveFile(link),
-                      icon: const Icon(Icons.visibility_outlined, size: 18),
-                      label: const Text('View'),
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          row.label,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      if (!row.available) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.textMuted.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: const Text(
+                            'Coming Soon',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textMuted,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: () => _downloadDriveFile(
-                        rawUrl: link,
-                        fileName:
-                            '${widget.post.title} PDF ${index + 1}',
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: row.available
+                              ? () => _viewDriveFile(row.previewUrl!)
+                              : null,
+                          icon: const Icon(Icons.visibility_outlined, size: 18),
+                          label: const Text('View'),
+                        ),
                       ),
-                      icon: const Icon(Icons.download_outlined, size: 18),
-                      label: const Text('Download'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.darkRed,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: row.available
+                              ? () => _downloadDriveFile(
+                                    rawUrl: row.downloadUrl!,
+                                    fileName:
+                                        DriveLinks.fileNameFor(row.label),
+                                  )
+                              : null,
+                          icon: const Icon(Icons.download_outlined, size: 18),
+                          label: const Text('Download'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.darkRed,
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ],
               ),
