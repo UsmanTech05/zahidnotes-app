@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/app_config.dart';
+import '../services/remote_theme.dart';
 import '../theme/app_theme.dart';
 import '../screens/class_screen.dart';
 import '../screens/class_picker_screen.dart';
@@ -25,16 +27,14 @@ class AppDrawer extends StatelessWidget {
         padding: EdgeInsets.zero,
         children: [
           DrawerHeader(
-            decoration: const BoxDecoration(
-              gradient: AppColors.primaryGradient,
-            ),
+            decoration: const BoxDecoration(color: Colors.white),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.school, color: Colors.white, size: 40),
+                    Image.asset('assets/images/zahidnotes_logo.png', height: 44),
                     SizedBox(width: 10),
                     Text(
                       'ZahidNotes',
@@ -49,12 +49,12 @@ class AppDrawer extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   '9th • 10th • 1st Year • 2nd Year',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.85)),
+                  style: const TextStyle(color: AppColors.textMuted),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   'Notes, Tests, MCQs, Syllabus — sab kuch',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                  style: const TextStyle(color: AppColors.textMuted),
                 ),
               ],
             ),
@@ -66,7 +66,7 @@ class AppDrawer extends StatelessWidget {
           ),
           ExpansionTile(
             leading: const Icon(Icons.class_outlined),
-            title: const Text('Classes'),
+            title: const Text('Browse by Class'),
             children: [
               for (final c in classes)
                 ListTile(
@@ -155,9 +155,35 @@ class AppDrawer extends StatelessWidget {
           ),
           const Divider(),
           const Padding(
-            padding: EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: Text('Join Us',
+                style: TextStyle(fontWeight: FontWeight.bold)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.chat, color: Color(0xFF25D366)),
+            title: const Text('WhatsApp Channel'),
+            onTap: () => launchUrl(Uri.parse(AppLinks.whatsAppChannel),
+                mode: LaunchMode.externalApplication),
+          ),
+          ListTile(
+            leading: const Icon(Icons.camera_alt_outlined,
+                color: Color(0xFFDB2777)),
+            title: const Text('Instagram'),
+            subtitle: const Text('@muhammad.usman.shb'),
+            onTap: () => launchUrl(Uri.parse(AppLinks.instagram),
+                mode: LaunchMode.externalApplication),
+          ),
+          ListTile(
+            leading: const Icon(Icons.facebook, color: Color(0xFF1877F2)),
+            title: const Text('Facebook Page'),
+            onTap: () => launchUrl(Uri.parse(AppLinks.facebook),
+                mode: LaunchMode.externalApplication),
+          ),
+          const Divider(),
+          Padding(
+            padding: const EdgeInsets.all(16),
             child: Text(
-              'ZahidNotes v1.0.0\nData: zahidnotes.com (live)',
+              RemoteTheme.instance.text('footer'),
               style: TextStyle(color: AppColors.textMuted, fontSize: 12),
             ),
           ),
@@ -169,13 +195,13 @@ class AppDrawer extends StatelessWidget {
   Color _classColor(ClassInfo c) {
     switch (c.level) {
       case ClassLevel.ninth:
-        return const Color(0xFFFF416C);
+        return const Color(0xFF0891B2);
       case ClassLevel.tenth:
-        return const Color(0xFF11998E);
+        return const Color(0xFF7C3AED);
       case ClassLevel.firstYear:
-        return const Color(0xFF2F80ED);
+        return const Color(0xFFDC2626);
       case ClassLevel.secondYear:
-        return const Color(0xFF8E2DE2);
+        return const Color(0xFF16A34A);
     }
   }
 }

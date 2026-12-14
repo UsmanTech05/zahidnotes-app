@@ -50,7 +50,7 @@ class SettingsScreen extends StatelessWidget {
               showAboutDialog(
                 context: context,
                 applicationName: 'ZahidNotes',
-                applicationVersion: '1.0.4',
+                applicationVersion: '1.0.5',
                 applicationIcon: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: Image.asset(
@@ -135,7 +135,7 @@ class SettingsScreen extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 24, 16, 16),
             child: Text(
-              'ZahidNotes v1.0.4 • com.zahidnotes.app',
+              'ZahidNotes v1.0.5 • com.zahidnotes.app',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textMuted, fontSize: 12),
             ),

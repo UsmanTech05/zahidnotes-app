@@ -106,7 +106,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
     return Scaffold(
       appBar: AppBar(
         flexibleSpace: Container(
-          decoration: BoxDecoration(gradient: widget.classInfo.gradient),
+          decoration: BoxDecoration(gradient: widget.classInfo.remoteGradient),
         ),
         title: Text(widget.subject.name),
       ),
@@ -169,6 +169,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
         // Notes — subject ki apni category
         return PostListView(
           key: const ValueKey(SectionType.notes),
+          section: SectionType.notes,
           load: () => _api.fetchPosts(
             categoryId: widget.subject.id,
           ),
@@ -178,6 +179,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
       case SectionType.testPapers:
         return PostListView(
           key: const ValueKey(SectionType.testPapers),
+          section: SectionType.testPapers,
           load: () => _filteredPosts(SectionType.testPapers),
           onTap: _openPost,
           emptyMessage: 'No test papers found.',
@@ -187,6 +189,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
       case SectionType.mcqs:
         return PostListView(
           key: const ValueKey(SectionType.mcqs),
+          section: SectionType.mcqs,
           load: () => _filteredPosts(SectionType.mcqs),
           onTap: _openPost,
           emptyMessage: 'No MCQs found.',
@@ -194,6 +197,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
       case SectionType.pairingScheme:
         return PostListView(
           key: const ValueKey(SectionType.pairingScheme),
+          section: SectionType.pairingScheme,
           load: () => _filteredPosts(SectionType.pairingScheme),
           onTap: _openPost,
           emptyMessage: 'No pairing scheme found.',
@@ -201,6 +205,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
       case SectionType.guessPapers:
         return PostListView(
           key: const ValueKey(SectionType.guessPapers),
+          section: SectionType.guessPapers,
           load: () => _filteredPosts(SectionType.guessPapers),
           onTap: _openPost,
           emptyMessage: 'No guess papers found.',
@@ -245,6 +250,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
         Expanded(
           child: PostListView(
             key: const ValueKey(SectionType.onlineTests),
+          section: SectionType.onlineTests,
             load: () => _filteredPosts(SectionType.onlineTests),
             onTap: _openPost,
             emptyMessage: 'No online tests found.',

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'remote_theme.dart';
 
 /// App ki configuration — sirf IDs aur slugs (content nahi).
 ///
@@ -141,15 +142,15 @@ extension SectionTypeInfo on SectionType {
       case SectionType.notes:
         return Icons.menu_book;
       case SectionType.onlineTests:
-        return Icons.quiz_outlined;
+        return Icons.play_circle_outline;
       case SectionType.testPapers:
         return Icons.description_outlined;
       case SectionType.mcqs:
-        return Icons.list_alt_outlined;
+        return Icons.check_circle_outline;
       case SectionType.pairingScheme:
-        return Icons.table_chart_outlined;
+        return Icons.grid_view_rounded;
       case SectionType.guessPapers:
-        return Icons.lightbulb_outline;
+        return Icons.track_changes;
       case SectionType.textBooks:
         return Icons.library_books_outlined;
       case SectionType.syllabus:
@@ -181,8 +182,68 @@ extension SectionTypeInfo on SectionType {
 
 /// App ke links — Privacy Policy ka URL user ko apni website ke mutabiq
 /// update karna hai (README dekhein).
+/// Archive luxury-card theme per section — same as website Loop
+/// Items (2026-12-12): big icon, badge pill, serif title, pill
+/// button with arrow in a dark circle.
+class SectionTheme {
+  final LinearGradient gradient;
+  final Color accent; // icon / badge / button colour
+  final Color onCard; // title colour
+  final Color buttonBg;
+  final Color buttonFg;
+  final String buttonLabel;
+  const SectionTheme(this.gradient,this.accent,this.onCard,this.buttonBg,this.buttonFg,this.buttonLabel);
+}
+
+extension SectionThemeInfo on SectionType {
+  /// Luxury card theme — rang website se (RemoteTheme), label app se.
+  SectionTheme get theme {
+    final colors = RemoteTheme.instance.colorList('card.$name');
+    final fallback = switch (this) {
+      SectionType.notes => 'View Notes',
+      SectionType.guessPapers => 'View Guess Papers',
+      SectionType.pairingScheme => 'View Pairing Scheme',
+      SectionType.testPapers => 'View Test Papers',
+      SectionType.onlineTests => 'Take Online Test',
+      SectionType.mcqs => 'View MCQs',
+      SectionType.textBooks => 'View Text Books',
+      SectionType.syllabus => 'View Smart Syllabus',
+    };
+    Color at(int i, Color d) => colors.length > i ? colors[i] : d;
+    final light = this == SectionType.mcqs;
+    return SectionTheme(
+      LinearGradient(colors: [at(0, Colors.black), at(1, Colors.black54)]),
+      at(2, AppColors.gold),
+      light ? const Color(0xFF3A2E12) : Colors.white,
+      at(3, AppColors.gold),
+      at(4, Colors.black),
+      fallback,
+    );
+  }
+
+  /// Homepage quick-chip colour — website se automatic.
+  Color get chipColor => RemoteTheme.instance.color('chip.$name');
+}
+
+extension ClassGradientInfo on ClassInfo {
+  /// Class gradient — website se automatic (fallback app defaults).
+  LinearGradient get remoteGradient {
+    final colors = RemoteTheme.instance.colorList('class.${level.name}');
+    return colors.length >= 2
+        ? LinearGradient(colors: [colors[0], colors[1]])
+        : gradient;
+  }
+}
+
 class AppLinks {
   static const String website = 'https://zahidnotes.com';
+  static const String eSheet = 'https://zahidnotes.com/e-sheet/';
+  static const String whatsAppChannel =
+      'https://whatsapp.com/channel/0029VbCshrv6GcGKhVJxZ60d';
+  static const String instagram =
+      'https://www.instagram.com/muhammad.usman.shb';
+  static const String facebook =
+      'https://www.facebook.com/share/18XzujzLfo/';
   static const String privacyPolicy = 'https://zahidnotes.com/privacy-policy/';
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.zahidnotes.app';

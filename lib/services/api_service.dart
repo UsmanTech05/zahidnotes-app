@@ -86,6 +86,24 @@ class ApiService {
     return list.map((e) => WpPost.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// Homepage Recent Posts — latest live posts, koi category nahi.
+  Future<List<WpPost>> fetchRecentPosts({int perPage = 5}) async {
+    final uri = Uri.parse('$baseUrl/posts').replace(
+      queryParameters: {
+        'per_page': perPage.toString(),
+        'orderby': 'date',
+        'order': 'desc',
+        '_embed': '1',
+      },
+    );
+    final res = await _client.get(uri).timeout(timeout);
+    if (res.statusCode != 200) {
+      throw Exception('Could not load posts (HTTP ${res.statusCode})');
+    }
+    final list = jsonDecode(res.body) as List<dynamic>;
+    return list.map((e) => WpPost.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
   Future<WpPost?> fetchPostBySlug(String slug) async {
     final uri = Uri.parse('$baseUrl/posts').replace(
       queryParameters: {'slug': slug, '_embed': '1'},

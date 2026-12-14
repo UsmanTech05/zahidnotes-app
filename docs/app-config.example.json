@@ -1,0 +1,31 @@
+{
+  "colors": {
+    "navy": "#0d2f66", "blue": "#2563eb", "ink": "#17233b",
+    "muted": "#5b6b82", "line": "#e2e8f2", "bg": "#f6f8fc",
+    "amberBg": "#fffbeb", "amberLine": "#d97706", "gold": "#e5b45a"
+  },
+  "text": {
+    "heroTitle": "ZahidNotes — Punjab Board Notes, Tests & MCQs",
+    "heroSubtitle": "9th, 10th, 1st Year aur 2nd Year ke liye sab kuch — aik jagah.",
+    "noticeTitle": "Notice Board",
+    "noticeText": "Smart Syllabus (ALP) 2027 — har class ka syllabus PDF yahan hai.",
+    "footer": "© copyright 2026 zahidnotes.com | Developed by Muhammad Usman"
+  },
+  "chips": {
+    "notes": "#2563eb", "guessPapers": "#7c3aed", "pairingScheme": "#0d9488",
+    "testPapers": "#d97706", "onlineTests": "#16a34a", "mcqs": "#db2777",
+    "textBooks": "#334155", "syllabus": "#ea580c"
+  },
+  "classes": {
+    "ninth": ["#0891b2", "#22d3ee"], "tenth": ["#7c3aed", "#a855f7"],
+    "firstYear": ["#dc2626", "#f87171"], "secondYear": ["#16a34a", "#4ade80"]
+  },
+  "cards": {
+    "notes": ["#111111", "#2b2110", "#e5b45a", "#e5b45a", "#111111"],
+    "guessPapers": ["#2a0a4a", "#4c1d95", "#e5b45a", "#e5b45a", "#2a0a4a"],
+    "pairingScheme": ["#022c22", "#065f46", "#e5b45a", "#e5b45a", "#022c22"],
+    "testPapers": ["#2b060d", "#7f1d2d", "#e5b45a", "#e5b45a", "#2b060d"],
+    "onlineTests": ["#0a1628", "#1e3a5f", "#c0c8d4", "#c0c8d4", "#0a1628"],
+    "mcqs": ["#fff8e7", "#f5e6c4", "#b8860b", "#b8860b", "#ffffff"]
+  }
+}

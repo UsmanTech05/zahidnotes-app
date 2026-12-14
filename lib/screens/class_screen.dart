@@ -45,7 +45,7 @@ class _ClassScreenState extends State<ClassScreen> {
     return Scaffold(
       appBar: AppBar(
         flexibleSpace: Container(
-          decoration: BoxDecoration(gradient: widget.classInfo.gradient),
+          decoration: BoxDecoration(gradient: widget.classInfo.remoteGradient),
         ),
         title: Text('${widget.classInfo.name} Notes'),
       ),

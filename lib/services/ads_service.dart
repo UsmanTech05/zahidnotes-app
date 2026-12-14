@@ -19,6 +19,7 @@ class AdsService {
       'ca-app-pub-3940256099942544/1033173712'; // TEST Interstitial
 
   static bool _initialized = false;
+  static bool get initialized => _initialized;
   static InterstitialAd? _interstitialAd;
   static int _navigationCount = 0;
 

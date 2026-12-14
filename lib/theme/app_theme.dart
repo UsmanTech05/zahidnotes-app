@@ -15,21 +15,28 @@ class AppColors {
     colors: [primaryRed, darkRed],
   );
 
-  // Class gradients — from zahidnotes.com CSS (btn-9th / btn-10th / ...)
+  // Website homepage palette (homepage-live v2 blocks).
+  static const Color navy = Color(0xFF0D2F66);
+  static const Color navyDark = Color(0xFF17233B);
+  static const Color siteBlue = Color(0xFF2563EB);
+  static const Color gold = Color(0xFFE5B45A);
+
+  // Class colours — website sections: 9th cyan, 10th purple,
+  // 1st Year red, 2nd Year green.
   static const LinearGradient ninthGradient = LinearGradient(
-    colors: [Color(0xFFFF416C), Color(0xFFFF4B2B)],
+    colors: [Color(0xFF0891B2), Color(0xFF22D3EE)],
   );
   static const LinearGradient tenthGradient = LinearGradient(
-    colors: [Color(0xFF11998E), Color(0xFF38EF7D)],
+    colors: [Color(0xFF7C3AED), Color(0xFFA855F7)],
   );
   static const LinearGradient firstYearGradient = LinearGradient(
-    colors: [Color(0xFF2F80ED), Color(0xFF56CCF2)],
+    colors: [Color(0xFFDC2626), Color(0xFFF87171)],
   );
   static const LinearGradient secondYearGradient = LinearGradient(
-    colors: [Color(0xFF8E2DE2), Color(0xFF4A00E0)],
+    colors: [Color(0xFF16A34A), Color(0xFF4ADE80)],
   );
 
-  static const Color background = Color(0xFFF6F7F9);
+  static const Color background = Color(0xFFF6F8FC);
   static const Color card = Colors.white;
   static const Color textDark = Color(0xFF1A1A1A);
   static const Color textMuted = Color(0xFF6B7280);
@@ -225,14 +232,17 @@ class AppTheme {
         labelMedium: AppTextStyles.label,
         labelSmall: AppTextStyles.caption,
       ),
+      // Website header: white band, navy text, thin divider.
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.primaryRed,
-        foregroundColor: Colors.white,
+        backgroundColor: Colors.white,
+        foregroundColor: AppColors.navy,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: AppTextStyles.titleLarge.copyWith(
-          color: Colors.white,
+          color: AppColors.navy,
         ),
+        iconTheme: const IconThemeData(color: AppColors.navy),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(

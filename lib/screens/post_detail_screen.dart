@@ -18,6 +18,8 @@ import '../services/drive_download_service.dart';
 import '../services/pdf_links_service.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/banner_ad_widget.dart';
+import '../widgets/post_tile.dart';
 import 'quiz_webview_screen.dart';
 
 /// Open a post the right way: a post holding a Quiz Maker quiz only
@@ -718,7 +720,12 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
           ),
         ],
       ),
-      body: _content(context),
+      body: Column(
+        children: [
+          Expanded(child: _content(context)),
+          const BannerAdWidget(),
+        ],
+      ),
     );
   }
 
@@ -790,7 +797,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
           ),
           const SizedBox(height: 14),
           const Divider(height: 1, color: AppColors.divider),
-          const SizedBox(height: 16),
+          const AdSlot(),
+          const SizedBox(height: 4),
           if (postHasQuiz(widget.post)) _quizCard(),
           if (pdfRows.isNotEmpty) _pdfCard(pdfRows),
           if (alpFiles.isNotEmpty) _alpCard(alpFiles),
@@ -825,7 +833,9 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
               'td': Style(padding: HtmlPaddings.all(8)),
             },
           ),
-          const SizedBox(height: 20),
+          const AdSlot(),
+          _relatedPosts(),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
@@ -872,6 +882,39 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
           const SizedBox(height: 8),
         ],
       ),
+    );
+  }
+
+  /// Related posts — same first category, live API se.
+  Widget _relatedPosts() {
+    if (widget.post.categories.isEmpty) return const SizedBox.shrink();
+    return FutureBuilder<List<WpPost>>(
+      future: ApiService()
+          .fetchPosts(categoryId: widget.post.categories.first, perPage: 6),
+      builder: (context, snapshot) {
+        final posts = (snapshot.data ?? [])
+            .where((p) => p.id != widget.post.id)
+            .take(4)
+            .toList();
+        if (posts.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Related Resources',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+                color: AppColors.navy,
+              ),
+            ),
+            const SizedBox(height: 8),
+            for (final post in posts)
+              PostTile(post: post, onTap: () => openPost(context, post)),
+            const AdSlot(),
+          ],
+        );
+      },
     );
   }
 

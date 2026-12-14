@@ -1,114 +1,34 @@
 import 'package:flutter/material.dart';
 import '../models/wp_models.dart';
+import '../services/app_config.dart';
 import '../theme/app_theme.dart';
+import 'luxury_card.dart';
 
-/// Post ki list mein aik row — title, date aur chhota excerpt.
+/// Post card — website archive luxury card jaisa (section theme).
 class PostTile extends StatelessWidget {
   final WpPost post;
   final VoidCallback onTap;
   final Widget? trailing;
-
+  final SectionType section;
   const PostTile({
     super.key,
     required this.post,
     required this.onTap,
     this.trailing,
+    this.section = SectionType.notes,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      child: InkWell(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: LuxuryCard(
+        title: post.title,
+        badge: section.title,
+        icon: section.icon,
+        theme: section.theme,
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (post.imageUrl != null)
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.network(
-                    post.imageUrl!,
-                    width: 64,
-                    height: 64,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
-                )
-              else
-                Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    gradient: AppColors.primaryGradient,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.menu_book,
-                    color: Colors.white,
-                    size: 30,
-                  ),
-                ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      post.title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (post.excerpt.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        post.excerpt,
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
-                          fontSize: 13,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.calendar_today,
-                          size: 12,
-                          color: AppColors.textMuted,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          post.date.isNotEmpty
-                              ? post.date.substring(0, 10)
-                              : '',
-                          style: const TextStyle(
-                            color: AppColors.textMuted,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              trailing ??
-                  const Icon(
-                    Icons.chevron_right,
-                    color: AppColors.textMuted,
-                  ),
-            ],
-          ),
-        ),
+        trailing: trailing,
       ),
     );
   }

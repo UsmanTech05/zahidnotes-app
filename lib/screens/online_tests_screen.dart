@@ -36,7 +36,7 @@ class OnlineTestsScreen extends StatelessWidget {
       body: Column(
         children: [
           Expanded(
-            child: PostListView(
+            child: PostListView(section: SectionType.onlineTests,
               load: () => api.fetchPosts(
                 categoryId: classInfo.onlineTestCategoryId,
               ),

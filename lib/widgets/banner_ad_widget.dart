@@ -1,27 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../services/ads_service.dart';
+import '../theme/app_theme.dart';
 
-/// List screens ke neeche banner ad.
-///
-/// Agar ad load na ho to khud hi chhup jata hai (khaali jagah nahi
-/// chhorta). Ads hamesha content ke neeche hote hain — kabhi bhi
-/// quiz ya button ko cover nahi karte.
+/// Banner ad — sticky bottom banner by default, or an in-content
+/// slot when [size] is given (e.g. AdSize.mediumRectangle).
+/// Ad load na ho to khud chhup jata hai; quiz/button cover nahi
+/// karta. Test IDs AdsService mein hain.
 class BannerAdWidget extends StatefulWidget {
-  const BannerAdWidget({super.key});
-
+  final AdSize size;
+  const BannerAdWidget({super.key, this.size = AdSize.banner});
   @override
   State<BannerAdWidget> createState() => _BannerAdWidgetState();
 }
 
 class _BannerAdWidgetState extends State<BannerAdWidget> {
   BannerAd? _bannerAd;
-
   @override
   void initState() {
     super.initState();
+    if (!AdsService.initialized) return; // tests / ads off: no slot
     _bannerAd = BannerAd(
-      size: AdSize.banner,
+      size: widget.size,
       adUnitId: AdsService.bannerAdUnitId,
       request: const AdRequest(),
       listener: BannerAdListener(
@@ -48,9 +48,29 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
       child: Container(
         alignment: Alignment.center,
         width: double.infinity,
-        height: AdSize.banner.height.toDouble(),
+        height: widget.size.height.toDouble(),
         color: Colors.white,
         child: AdWidget(ad: ad),
+      ),
+    );
+  }
+}
+
+/// In-content ad place, website jaisa: 'Advertisement' label upar,
+/// phir medium-rectangle slot. Ad na bhare to slot collapse.
+class AdSlot extends StatelessWidget {
+  const AdSlot({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 10),
+      child: Column(
+        children: [
+          Text('Advertisement',
+              style: TextStyle(fontSize: 10, color: AppColors.textMuted)),
+          SizedBox(height: 4),
+          BannerAdWidget(size: AdSize.mediumRectangle),
+        ],
       ),
     );
   }

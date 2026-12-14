@@ -150,3 +150,43 @@ android/app/
 - **Version:** 1.0.0+1
 - **Application ID:** `com.zahidnotes.app`
 - **App name:** ZahidNotes
+
+## Website design app mein automatic (Remote Theme) — v1.0.5
+
+App startup par design tokens website se laata hai
+(`lib/services/remote_theme.dart`), is order mein:
+
+1. **Cache** — pichli dafa ke tokens (foran apply, app rukta nahi).
+2. **`https://www.zahidnotes.com/app-config.json`** — agar website
+   par ye file rakhi ho to sab se pehle yehi parhi jati hai.
+3. **Homepage HTML ke CSS variables** — `--navy`, `--blue`, `--ink`,
+   `--muted`, `--line`, `--bg`, `--amber-bg`, `--amber-line` aur
+   `.quick-chip:nth-child(n){--chip:...}` wale 6 chip rang
+   (Notes, Guess, Pairing, Test, Online, MCQs isi order mein).
+   Homepage par in variables ke rang badlen to app mein khud badal
+   jayenge.
+4. **App defaults** — kuch na mile to website jaisay rang.
+
+### app-config.json format (website par rakhna ho to)
+
+Poori misaal: `docs/app-config.example.json`. Groups:
+`colors` (navy/blue/ink/muted/line/bg/amberBg/amberLine/gold),
+`text` (heroTitle/heroSubtitle/noticeTitle/noticeText/footer),
+`chips` (har section ka rang), `classes`
+(ninth/tenth/firstYear/secondYear — `[start, end]` gradient),
+`cards` (har section ke luxury card ke 5 rang:
+`[gradientStart, gradientEnd, accent, buttonBg, buttonFg]`).
+Jo key file mein na ho, us ki jagah app default rehta hai.
+
+### Kya automatic hai, kya nahi
+
+- **Automatic:** saara data (posts, categories, search, recent
+  posts — WP REST API live), rang/gradient (chips, class, cards),
+  hero/notice/footer text. Website par badlen, app agli dafa
+  khulne par naya design le lega.
+- **App update lagega:** layout structure (naya section/screen,
+  card ki shakal badalna), naye features. Rang aur data ke liye
+  update nahi chahiye.
+- Ads: AdMob test IDs abhi placeholder hain; jagahen tayyar hain
+  (home top/in-content, list mein har 6 cards ke baad, post ke
+  upar/darmiyan/neeche, sticky bottom banner).

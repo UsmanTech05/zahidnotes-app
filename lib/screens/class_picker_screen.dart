@@ -44,7 +44,7 @@ class ClassPickerScreen extends StatelessWidget {
                     ClassCard(
                       title: c.name,
                       subtitle: _classSubtitle(c),
-                      gradient: c.gradient,
+                      gradient: c.remoteGradient,
                       icon: Icons.school_outlined,
                       onTap: () {
                         AdsService.maybeShowInterstitial();

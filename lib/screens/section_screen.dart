@@ -25,7 +25,7 @@ class SectionScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         flexibleSpace: Container(
-          decoration: BoxDecoration(gradient: classInfo.gradient),
+          decoration: BoxDecoration(gradient: classInfo.remoteGradient),
         ),
         title: Text(
           '${classInfo.name} ${section.title}',
@@ -37,6 +37,7 @@ class SectionScreen extends StatelessWidget {
         children: [
           Expanded(
             child: PostListView(
+              section: section,
               load: () => api.fetchPosts(
                 categoryId: section.categoryIdFor(classInfo),
               ),
