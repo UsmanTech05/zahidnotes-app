@@ -32,7 +32,7 @@ class AppDrawer extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                const Row(
+                Row(
                   children: [
                     Image.asset('assets/images/zahidnotes_logo.png', height: 44),
                     SizedBox(width: 10),
